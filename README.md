@@ -19,6 +19,36 @@ the same overlay for the Omarchy Linux shell.
 
 Requires macOS 26 or later.
 
+## Install
+
+With Homebrew — the repository is a tap with the cask `Casks/tlumach.rb`:
+
+```sh
+brew tap jlab13/tlumach https://github.com/jlab13/tlumach
+brew install --cask jlab13/tlumach/tlumach
+brew upgrade --cask jlab13/tlumach/tlumach
+```
+
+The tap needs its URL: the repository is not named `homebrew-*`. Homebrew 7
+trusts a cask of a third-party tap that `brew install` names in full, so no
+`brew trust` is needed.
+
+Or download `Tlumach-<version>.dmg` from
+[Releases](https://github.com/jlab13/tlumach/releases) and drag Tlumach to
+Applications.
+
+**First launch.** Tlumach is signed but not notarized by Apple, so macOS refuses
+to open a downloaded copy at first. The Homebrew cask clears the download's
+quarantine flag for you. From the DMG, either try to open Tlumach once, then
+choose **Open Anyway** in System Settings → Privacy & Security, or run:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Tlumach.app
+```
+
+Then allow **Accessibility** when Tlumach asks (see below). Updates keep the
+permission: every release is signed with the same certificate.
+
 ## Getting text in
 
 | How | What happens |
@@ -126,9 +156,14 @@ every rebuild.
 | `make run` | build, quit the running copy, launch |
 | `make install` | Release build into `/Applications` (or `INSTALL_DIR=…`), relaunched |
 | `make uninstall` | quit and remove the installed app |
+| `make dmg` | Release build packed into `build/Tlumach-<version>.dmg` |
+| `make release` | DMG, tag `v<version>`, GitHub release, cask update (`scripts/release.sh`) |
 | `make test` | run the tests (Swift Testing) |
 | `make check-strings` | compare the strings in the code with the string catalog |
 | `make clean` | remove `build/` and the generated project |
+
+To release, bump `MARKETING_VERSION` in `project.yml`, commit, and run
+`make release`.
 
 The app is Swift 6 and AppKit, no SwiftUI. Every UI string goes through
 `String(localized:)` with a Ukrainian entry in

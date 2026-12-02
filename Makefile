@@ -8,7 +8,7 @@ LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Frameworks/Launc
 XCB      := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIG) \
             -derivedDataPath $(DERIVED) -destination 'platform=macOS,arch=$(shell uname -m)'
 
-.PHONY: all gen build run install uninstall test check-strings clean
+.PHONY: all gen build run install uninstall release dmg test check-strings clean
 
 all: build
 
@@ -44,6 +44,14 @@ install:
 	@/System/Library/CoreServices/pbs -update
 	open "$(INSTALL_DIR)/Tlumach.app"
 	@echo "Installed $(INSTALL_DIR)/Tlumach.app"
+
+# Publish a release: DMG, tag, GitHub release, cask (scripts/release.sh).
+release:
+	scripts/release.sh
+
+# Only build the DMG into build/.
+dmg:
+	scripts/release.sh --dry-run
 
 uninstall:
 	@pkill -x Tlumach || true
