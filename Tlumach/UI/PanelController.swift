@@ -40,6 +40,8 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         content.engineChip.target = self
         content.engineChip.action = #selector(switchEngine)
         content.picker.onPick = { [weak self] side, code in self?.pick(side, code: code) }
+        content.accessButton.target = self
+        content.accessButton.action = #selector(requestAccessibility)
         content.sourceTextView.delegate = self
 
         state.onChange = { [weak self] in self?.render() }
@@ -54,7 +56,25 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         }
     }
 
+    /// Opens the panel on freshly selected or copied `text` and translates
+    /// it right away; nil or blank text opens the panel as it was left.
+    func show(text: String?) {
+        guard let text, !text.allSatisfy(\.isWhitespace) else {
+            show()
+            return
+        }
+        let unchanged = text == content.sourceTextView.string && lastTranslation?.source == text
+        if !unchanged {
+            content.sourceTextView.string = text
+            content.targetTextView.string = ""
+            state.clearResultInfo()
+        }
+        show()
+        if !unchanged { translateNow() }
+    }
+
     func show() {
+        updateAccessHint()
         if !panel.isVisible {
             let frontmost = NSWorkspace.shared.frontmostApplication
             previousApp = frontmost == .current ? nil : frontmost
@@ -230,6 +250,15 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
             && trimmedResult != source.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    @objc func requestAccessibility() {
+        AccessibilityAccess.request()
+    }
+
+    /// Shows or hides the "allow reading selected text" button.
+    func updateAccessHint() {
+        content.isAccessHintVisible = !AccessibilityAccess.isGranted
+    }
+
     @objc func pickSource() {
         content.showPicker(side: .source, state: state)
     }
@@ -341,6 +370,9 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
     // MARK: - NSWindowDelegate
 
     func windowDidResignKey(_ notification: Notification) {
+        // The help popover takes the key focus for itself; that is not a
+        // click elsewhere.
+        if content.isAccessHelpShown { return }
         // Clicking elsewhere dismisses the overlay, like Spotlight.
         hide()
     }

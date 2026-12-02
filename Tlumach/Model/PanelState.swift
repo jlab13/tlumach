@@ -69,6 +69,10 @@ final class PanelState {
         settings.autoTranslate.toggle()
     }
 
+    func setDoubleCopy(_ enabled: Bool) {
+        settings.doubleCopy = enabled
+    }
+
     /// Trades the pair the panes really hold. With Auto as the source the
     /// detected language gets pinned, since Auto can't be a target.
     func swapLanguages() {

@@ -13,6 +13,26 @@ final class TranslateViewController: NSViewController {
     private(set) var sourceTextView: NSTextView!
     private(set) var targetTextView: NSTextView!
     let statusLabel = NSTextField(labelWithString: "")
+    /// Shown while Tlumach may not read other apps' selection.
+    let accessButton = NSButton(
+        title: String(localized: "Allow reading selected text…", comment: "Button: grant the Accessibility permission"),
+        target: nil, action: nil
+    )
+    /// The round "?" next to `accessButton`: explains why access is needed.
+    let accessHelpButton = NSButton(title: "", target: nil, action: nil)
+    private let accessHelpPopover = NSPopover()
+
+    var isAccessHelpShown: Bool { accessHelpPopover.isShown }
+
+    /// Shows or hides the permission button together with its "?".
+    var isAccessHintVisible: Bool {
+        get { !accessButton.isHidden }
+        set {
+            accessButton.isHidden = !newValue
+            accessHelpButton.isHidden = !newValue
+            if !newValue { accessHelpPopover.close() }
+        }
+    }
     let picker = LanguagePickerView()
     let help = ShortcutsHelpView()
     /// Header and panes, faded out while an overlay covers them.
@@ -54,19 +74,38 @@ final class TranslateViewController: NSViewController {
         statusLabel.textColor = .secondaryLabelColor
         statusLabel.lineBreakMode = .byTruncatingTail
 
-        let column = NSStackView(views: [header, panes, statusLabel])
+        accessButton.bezelStyle = .push
+        accessButton.controlSize = .small
+        accessButton.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        accessButton.refusesFirstResponder = true
+        accessButton.isHidden = true
+        accessHelpButton.bezelStyle = .helpButton
+        accessHelpButton.controlSize = .small
+        accessHelpButton.refusesFirstResponder = true
+        accessHelpButton.isHidden = true
+        accessHelpButton.toolTip = String(localized: "Why is this needed?", comment: "Tooltip of the help button next to the permission button")
+        accessHelpButton.target = self
+        accessHelpButton.action = #selector(toggleAccessHelp)
+        accessHelpPopover.behavior = .transient
+        accessHelpPopover.contentViewController = Self.makeAccessHelpContent()
+        statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let statusRow = NSStackView(views: [statusLabel, NSView(), accessButton, accessHelpButton])
+        statusRow.orientation = .horizontal
+        statusRow.spacing = 8
+
+        let column = NSStackView(views: [header, panes, statusRow])
         column.orientation = .vertical
         column.alignment = .leading
         // The default, .gravityAreas, leaves the panes at zero height.
         column.distribution = .fill
         column.spacing = 10
         column.translatesAutoresizingMaskIntoConstraints = false
-        for view in [header, panes] {
+        for view in [header, panes, statusRow] {
             view.widthAnchor.constraint(equalTo: column.widthAnchor).isActive = true
         }
         // Panes take all spare height; header and status keep their own.
         panes.setHuggingPriority(.defaultLow, for: .vertical)
-        statusLabel.setContentHuggingPriority(.required, for: .vertical)
+        statusRow.setHuggingPriority(.required, for: .vertical)
         sourceScroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true
 
         background.addSubview(column)
@@ -88,7 +127,7 @@ final class TranslateViewController: NSViewController {
                 overlay.topAnchor.constraint(equalTo: background.topAnchor, constant: 26),
                 overlay.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 10),
                 overlay.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -10),
-                overlay.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -6),
+                overlay.bottomAnchor.constraint(equalTo: statusRow.topAnchor, constant: -6),
             ])
         }
 
@@ -204,7 +243,62 @@ final class TranslateViewController: NSViewController {
         view.window?.makeFirstResponder(pane)
     }
 
+    @objc private func toggleAccessHelp() {
+        if accessHelpPopover.isShown {
+            accessHelpPopover.close()
+        } else {
+            accessHelpPopover.show(relativeTo: accessHelpButton.bounds, of: accessHelpButton, preferredEdge: .maxY)
+        }
+    }
+
     // MARK: - Factories
+
+    private static func makeAccessHelpContent() -> NSViewController {
+        let title = NSTextField(labelWithString: String(
+            localized: "Why Tlumach asks for Accessibility access",
+            comment: "Title of the popover explaining the Accessibility permission"
+        ))
+        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        title.lineBreakMode = .byWordWrapping
+        title.maximumNumberOfLines = 0
+        title.preferredMaxLayoutWidth = 300
+
+        let why = String(
+            localized: "macOS lets an app read text selected in other apps only with the Accessibility permission (Privacy & Security → Accessibility). Tlumach uses it for two things: ⌥⌘K opens the panel already translating what you selected, and ⌘C+C translates what you copy.",
+            comment: "Popover explaining the Accessibility permission, first paragraph"
+        )
+        let privacy = String(
+            localized: "The selection is read only when you press these keys, and the text goes only to the translation engine you chose. Without the permission, everything else works: type or paste text into the panel.",
+            comment: "Popover explaining the Accessibility permission, second paragraph"
+        )
+        let body = NSTextField(wrappingLabelWithString: why + "\n\n" + privacy)
+        body.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        body.textColor = .secondaryLabelColor
+        body.preferredMaxLayoutWidth = 300
+
+        let stack = NSStackView(views: [title, body])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        // The popover sizes itself to the fitting size of its view, which
+        // ignores a stack view's edgeInsets; pad with constraints instead.
+        let container = NSView()
+        container.addSubview(stack)
+        NSLayoutConstraint.activate([
+            title.widthAnchor.constraint(equalToConstant: 300),
+            body.widthAnchor.constraint(equalToConstant: 300),
+            stack.topAnchor.constraint(equalTo: container.topAnchor, constant: 14),
+            stack.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -16),
+            stack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -14),
+        ])
+
+        let controller = NSViewController()
+        controller.view = container
+        return controller
+    }
 
     private static func makeChip(title: String) -> NSButton {
         let button = NSButton(title: title, target: nil, action: nil)

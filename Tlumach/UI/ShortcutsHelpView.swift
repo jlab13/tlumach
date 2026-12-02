@@ -4,7 +4,8 @@ import AppKit
 enum Shortcuts {
     static var all: [(keys: String, action: String)] {
         [
-            ("⌥⌘K", String(localized: "open / close the panel", comment: "Shortcut list")),
+            ("⌥⌘K", String(localized: "open the panel on the selected text / close it", comment: "Shortcut list")),
+            ("⌘C+C", String(localized: "in any app: copy and translate", comment: "Shortcut list: the double-copy gesture")),
             ("⌘↩", String(localized: "translate now", comment: "Shortcut list")),
             ("⌘S", String(localized: "swap languages and panes", comment: "Shortcut list")),
             ("⌘L", String(localized: "pick the source language", comment: "Shortcut list")),
@@ -44,7 +45,7 @@ final class ShortcutsHelpView: NSVisualEffectView {
             return [keys, action]
         }
         let grid = NSGridView(views: rows)
-        grid.rowSpacing = 5
+        grid.rowSpacing = 3
         grid.columnSpacing = 14
         grid.column(at: 0).xPlacement = .trailing
 

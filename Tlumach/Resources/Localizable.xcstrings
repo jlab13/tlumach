@@ -32,6 +32,26 @@
         }
       }
     },
+    "Allow Reading Selected Text…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити читати виділений текст…"
+          }
+        }
+      }
+    },
+    "Allow reading selected text…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволити читати виділений текст…"
+          }
+        }
+      }
+    },
     "Detect language": {
       "localizations": {
         "uk": {
@@ -118,6 +138,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Переклад  ⌘2"
+          }
+        }
+      }
+    },
+    "The selection is read only when you press these keys, and the text goes only to the translation engine you chose. Without the permission, everything else works: type or paste text into the panel.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виділення читається лише тоді, коли ви натискаєте ці клавіші, і текст надсилається тільки вибраному рушію перекладу. Без дозволу все інше працює: вводьте або вставляйте текст у панель."
+          }
+        }
+      }
+    },
+    "Translate on ⌘C+C": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перекладати за ⌘C+C"
+          }
+        }
+      }
+    },
+    "Why Tlumach asks for Accessibility access": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Навіщо Tlumach потрібен дозвіл «Доступність»"
+          }
+        }
+      }
+    },
+    "Why is this needed?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Навіщо це потрібно?"
           }
         }
       }
@@ -232,6 +292,26 @@
         }
       }
     },
+    "in any app: copy and translate": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "у будь-якому застосунку: скопіювати й перекласти"
+          }
+        }
+      }
+    },
+    "macOS lets an app read text selected in other apps only with the Accessibility permission (Privacy & Security → Accessibility). Tlumach uses it for two things: ⌥⌘K opens the panel already translating what you selected, and ⌘C+C translates what you copy.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS дозволяє застосунку читати текст, виділений в інших застосунках, лише з дозволом «Доступність» (Приватність і безпека → Доступність). Tlumach використовує його для двох речей: ⌥⌘K відкриває панель одразу з перекладом виділеного, а ⌘C+C перекладає те, що ви копіюєте."
+          }
+        }
+      }
+    },
     "move between panes": {
       "localizations": {
         "uk": {
@@ -262,12 +342,12 @@
         }
       }
     },
-    "open / close the panel": {
+    "open the panel on the selected text / close it": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "відкрити / закрити панель"
+            "value": "відкрити панель з виділеним текстом / закрити"
           }
         }
       }

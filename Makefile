@@ -6,7 +6,7 @@ APP      := $(DERIVED)/Build/Products/$(CONFIG)/Tlumach.app
 XCB      := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIG) \
             -derivedDataPath $(DERIVED) -destination 'platform=macOS,arch=$(shell uname -m)'
 
-.PHONY: all gen build run test clean
+.PHONY: all gen build run test check-strings clean
 
 all: build
 
@@ -30,6 +30,9 @@ run: build
 
 test: $(PROJECT)
 	$(XCB) test -quiet
+
+check-strings: build
+	python3 -I scripts/check-strings.py
 
 clean:
 	rm -rf $(DERIVED) $(PROJECT)

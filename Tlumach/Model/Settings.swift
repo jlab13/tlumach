@@ -21,6 +21,8 @@ struct Settings: Equatable, Sendable {
     var target: String
     var autoTranslate: Bool
     var engine: EngineID
+    /// ⌘C+C in any app copies and opens the translation.
+    var doubleCopy: Bool = true
 
     static func defaults(target: String = Language.preferred()) -> Settings {
         Settings(source: Language.autoCode, target: target, autoTranslate: true, engine: .google)
@@ -63,6 +65,9 @@ struct SettingsStore: Sendable {
         if let engine = stored.engine.flatMap(EngineID.init(rawValue:)) {
             settings.engine = engine
         }
+        if let doubleCopy = stored.doubleCopy {
+            settings.doubleCopy = doubleCopy
+        }
         return settings
     }
 
@@ -72,7 +77,8 @@ struct SettingsStore: Sendable {
             source: settings.source,
             target: settings.target,
             auto: settings.autoTranslate,
-            engine: settings.engine.rawValue
+            engine: settings.engine.rawValue,
+            doubleCopy: settings.doubleCopy
         )
         if let data = try? JSONEncoder().encode(stored) {
             defaults.set(data, forKey: Self.key)
@@ -86,5 +92,6 @@ struct SettingsStore: Sendable {
         var target: String?
         var auto: Bool?
         var engine: String?
+        var doubleCopy: Bool?
     }
 }
