@@ -5,8 +5,10 @@ import AppKit
 /// frontmost and gets its focus back as soon as the panel goes away.
 @MainActor
 final class TranslatePanel: NSPanel {
-    /// Called for a bare Esc press, before any text view sees it.
-    var onEscape: (() -> Void)?
+    /// Sees every key press before the focused view does; returns true when
+    /// it handled the event. Text views would otherwise swallow Esc
+    /// (`complete:`) and ⌘↩.
+    var keyHandler: ((NSEvent) -> Bool)?
 
     init() {
         super.init(
@@ -37,12 +39,7 @@ final class TranslatePanel: NSPanel {
     override var canBecomeMain: Bool { false }
 
     override func sendEvent(_ event: NSEvent) {
-        // NSTextView turns Esc into `complete:`, so catch it here first.
-        if event.type == .keyDown,
-           event.keyCode == 53,
-           event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty,
-           let onEscape {
-            onEscape()
+        if event.type == .keyDown, keyHandler?(event) == true {
             return
         }
         super.sendEvent(event)

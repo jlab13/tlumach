@@ -77,6 +77,12 @@ final class TranslateViewController: NSViewController {
         view = background
     }
 
+    /// What the last action did ("translating…", an error); nil shows hints.
+    var statusMessage: String? {
+        didSet { updateStatus() }
+    }
+    private var hints = ""
+
     /// Shows the pair, engine and switches held by `state`.
     func render(_ state: PanelState) {
         sourceChip.title = state.sourceChip
@@ -85,7 +91,13 @@ final class TranslateViewController: NSViewController {
         targetChip.toolTip = state.target.name
         engineChip.title = state.settings.engine.title
         let auto = state.settings.autoTranslate ? "translate while typing" : "⌘↩ to translate"
-        statusLabel.stringValue = "\(auto) · Esc close · F1 shortcuts"
+        hints = "\(auto) · Esc close · F1 shortcuts"
+        updateStatus()
+    }
+
+    private func updateStatus() {
+        statusLabel.stringValue = statusMessage ?? hints
+        statusLabel.toolTip = statusMessage
     }
 
     /// Empties both panes and puts the caret back in the source pane.
@@ -93,6 +105,7 @@ final class TranslateViewController: NSViewController {
         sourceTextView.string = ""
         targetTextView.string = ""
         sourceTextView.undoManager?.removeAllActions()
+        statusMessage = nil
     }
 
     func focusSource() {
