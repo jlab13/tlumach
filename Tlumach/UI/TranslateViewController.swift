@@ -2,7 +2,7 @@ import AppKit
 
 /// Layout of the overlay: a header with language and engine chips, the
 /// source and translation panes side by side, and a status line.
-/// Stage 1 only builds the views; behaviour arrives in later stages.
+/// The controller only draws; `PanelController` owns the behaviour.
 @MainActor
 final class TranslateViewController: NSViewController {
     let sourceChip = TranslateViewController.makeChip(title: "Auto")
@@ -12,7 +12,7 @@ final class TranslateViewController: NSViewController {
 
     private(set) var sourceTextView: NSTextView!
     private(set) var targetTextView: NSTextView!
-    let statusLabel = NSTextField(labelWithString: "⌥⌘K open/close · Esc close · F1 shortcuts")
+    let statusLabel = NSTextField(labelWithString: "")
 
     override func loadView() {
         let background = NSVisualEffectView()
@@ -75,6 +75,17 @@ final class TranslateViewController: NSViewController {
         ])
 
         view = background
+    }
+
+    /// Shows the pair, engine and switches held by `state`.
+    func render(_ state: PanelState) {
+        sourceChip.title = state.sourceChip
+        sourceChip.toolTip = state.source.name
+        targetChip.title = state.targetChip
+        targetChip.toolTip = state.target.name
+        engineChip.title = state.settings.engine.title
+        let auto = state.settings.autoTranslate ? "translate while typing" : "⌘↩ to translate"
+        statusLabel.stringValue = "\(auto) · Esc close · F1 shortcuts"
     }
 
     /// Empties both panes and puts the caret back in the source pane.

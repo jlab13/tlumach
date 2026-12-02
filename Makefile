@@ -25,6 +25,7 @@ build: $(PROJECT)
 
 run: build
 	@pkill -x Tlumach || true
+	@while pgrep -x Tlumach >/dev/null; do sleep 0.1; done
 	open "$(APP)"
 
 test: $(PROJECT)

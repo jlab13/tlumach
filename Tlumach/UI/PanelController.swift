@@ -1,22 +1,31 @@
 import AppKit
 
-/// Shows, hides and toggles the overlay.
+/// Shows, hides and toggles the overlay, and turns user actions into
+/// changes of `PanelState`.
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate {
     private let panel = TranslatePanel()
     private let content = TranslateViewController()
+    let state: PanelState
     /// The app that was frontmost before the panel appeared, if Tlumach had
     /// to become active (e.g. after the About window) and must hand focus back.
     private var previousApp: NSRunningApplication?
 
     var isVisible: Bool { panel.isVisible }
 
-    override init() {
+    init(state: PanelState = PanelState()) {
+        self.state = state
         super.init()
         panel.contentViewController = content
         panel.setContentSize(NSSize(width: 760, height: 380))
         panel.delegate = self
         panel.onEscape = { [weak self] in self?.hide() }
+
+        content.swapButton.target = self
+        content.swapButton.action = #selector(swapLanguages)
+
+        state.onChange = { [weak self] in self?.render() }
+        render()
     }
 
     func toggle() {
@@ -42,10 +51,29 @@ final class PanelController: NSObject, NSWindowDelegate {
         guard panel.isVisible else { return }
         panel.orderOut(nil)
         content.reset()
+        state.clearResultInfo()
         if NSApp.isActive, let previousApp {
             previousApp.activate()
         }
         previousApp = nil
+    }
+
+    // MARK: - Actions
+
+    /// Swaps the languages; each pane already holds the other language's
+    /// text, so the panes trade places too and no request is needed.
+    @objc func swapLanguages() {
+        state.swapLanguages()
+        let source = content.sourceTextView.string
+        let result = content.targetTextView.string
+        if !result.allSatisfy(\.isWhitespace) {
+            content.sourceTextView.string = result
+            content.targetTextView.string = source
+        }
+    }
+
+    private func render() {
+        content.render(state)
     }
 
     // MARK: - NSWindowDelegate
