@@ -8,7 +8,11 @@ final class TranslateViewController: NSViewController {
     let sourceChip = TranslateViewController.makeChip(title: "Auto")
     let swapButton = TranslateViewController.makeSwapButton()
     let targetChip = TranslateViewController.makeChip(title: "UK")
-    let engineChip = TranslateViewController.makeChip(title: "Google")
+    /// The engine choice: a standard pop-up menu with the engines, and the
+    /// DeepL key item below them.
+    let enginePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    /// The menu item that opens the DeepL key panel.
+    static let deepLKeyItemTag = -1
 
     private(set) var sourceTextView: NSTextView!
     private(set) var targetTextView: NSTextView!
@@ -35,6 +39,7 @@ final class TranslateViewController: NSViewController {
     }
     let picker = LanguagePickerView()
     let help = ShortcutsHelpView()
+    let keyPanel = DeepLKeyView()
     /// Header and panes, faded out while an overlay covers them.
     private var coveredViews: [NSView] = []
 
@@ -49,7 +54,8 @@ final class TranslateViewController: NSViewController {
         sourceTextView = sourceScroll.documentView as? NSTextView
         targetTextView = targetScroll.documentView as? NSTextView
 
-        let header = NSStackView(views: [sourceChip, swapButton, targetChip, NSView(), engineChip])
+        configureEnginePopup()
+        let header = NSStackView(views: [sourceChip, swapButton, targetChip, NSView(), enginePopup])
         header.orientation = .horizontal
         header.spacing = 6
         header.setHuggingPriority(.defaultHigh, for: .vertical)
@@ -119,7 +125,7 @@ final class TranslateViewController: NSViewController {
 
         coveredViews = [header, panes]
         // Overlays cover everything but the status line.
-        for overlay in [picker, help] as [NSView] {
+        for overlay in [picker, help, keyPanel] as [NSView] {
             overlay.isHidden = true
             overlay.translatesAutoresizingMaskIntoConstraints = false
             background.addSubview(overlay)
@@ -136,10 +142,28 @@ final class TranslateViewController: NSViewController {
 
     var isPickerShown: Bool { !picker.isHidden }
     var isHelpShown: Bool { !help.isHidden }
+    var isKeyPanelShown: Bool { !keyPanel.isHidden }
+
+    func showKeyPanel(hasKey: Bool, usage: DeepLUsage?) {
+        rememberFocusedPane()
+        picker.isHidden = true
+        help.isHidden = true
+        keyPanel.isHidden = false
+        updateCovered()
+        keyPanel.present(hasKey: hasKey, usage: usage)
+    }
+
+    func hideKeyPanel() {
+        guard isKeyPanelShown else { return }
+        keyPanel.isHidden = true
+        updateCovered()
+        restoreFocus()
+    }
 
     func showPicker(side: PickerSide, state: PanelState) {
         rememberFocusedPane()
         help.isHidden = true
+        keyPanel.isHidden = true
         picker.isHidden = false
         updateCovered()
         picker.present(side: side, source: state.settings.source, target: state.settings.target)
@@ -159,6 +183,7 @@ final class TranslateViewController: NSViewController {
         } else {
             rememberFocusedPane()
             picker.isHidden = true
+            keyPanel.isHidden = true
             help.isHidden = false
             updateCovered()
             // Keep keys away from the panes while the list covers them.
@@ -178,12 +203,12 @@ final class TranslateViewController: NSViewController {
 
     /// The overlays are translucent, so what they cover must not show through.
     private func updateCovered() {
-        let covered = isPickerShown || isHelpShown
+        let covered = isPickerShown || isHelpShown || isKeyPanelShown
         for view in coveredViews { view.alphaValue = covered ? 0 : 1 }
     }
 
     private func rememberFocusedPane() {
-        guard !isPickerShown, !isHelpShown else { return }
+        guard !isPickerShown, !isHelpShown, !isKeyPanelShown else { return }
         let responder = view.window?.firstResponder
         lastFocusedPane = responder === targetTextView ? targetTextView : sourceTextView
     }
@@ -204,7 +229,6 @@ final class TranslateViewController: NSViewController {
         sourceChip.toolTip = state.source.displayName
         targetChip.title = state.targetChip
         targetChip.toolTip = state.target.displayName
-        engineChip.title = state.settings.engine.title
         let auto = state.settings.autoTranslate
             ? String(localized: "translate while typing", comment: "Status line hint")
             : String(localized: "⌘↩ to translate", comment: "Status line hint")
@@ -248,6 +272,53 @@ final class TranslateViewController: NSViewController {
             accessHelpPopover.close()
         } else {
             accessHelpPopover.show(relativeTo: accessHelpButton.bounds, of: accessHelpButton, preferredEdge: .maxY)
+        }
+    }
+
+    // MARK: - Engine menu
+
+    private func configureEnginePopup() {
+        enginePopup.controlSize = .small
+        enginePopup.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .medium)
+        enginePopup.refusesFirstResponder = true
+        enginePopup.autoenablesItems = false
+        let menu = enginePopup.menu!
+        for (index, engine) in EngineID.allCases.enumerated() {
+            let item = NSMenuItem(title: engine.title, action: nil, keyEquivalent: "")
+            item.tag = index
+            item.representedObject = engine.rawValue
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        let key = NSMenuItem(
+            title: String(localized: "DeepL API Key…", comment: "Engine menu item: set, replace or forget the DeepL key"),
+            action: nil, keyEquivalent: ""
+        )
+        key.tag = Self.deepLKeyItemTag
+        menu.addItem(key)
+    }
+
+    /// The engine the user picked from the menu, or nil for the key item.
+    var chosenEngine: EngineID? {
+        (enginePopup.selectedItem?.representedObject as? String).flatMap(EngineID.init(rawValue:))
+    }
+
+    /// Selects `engine` and names the DeepL item after the key's state:
+    /// "DeepL…" when choosing it needs a key first, the month's usage on the
+    /// button while DeepL is chosen.
+    func updateEngineMenu(selected engine: EngineID, hasDeepLKey: Bool, usage: DeepLUsage?) {
+        for item in enginePopup.itemArray {
+            guard let id = (item.representedObject as? String).flatMap(EngineID.init(rawValue:)) else { continue }
+            if id == .deepl {
+                if !hasDeepLKey {
+                    item.title = "DeepL…"
+                } else if engine == .deepl, let usage {
+                    item.title = "DeepL · \(usage.short)"
+                } else {
+                    item.title = "DeepL"
+                }
+            }
+            if id == engine { enginePopup.select(item) }
         }
     }
 

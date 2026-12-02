@@ -16,6 +16,7 @@ enum PanelCommand: Equatable {
     case clear
     case toggleAutoTranslate
     case switchEngine
+    case deepLKey
     case help
     /// A standard edit action (cut, copy, paste, select all, undo, redo)
     /// for the focused text: an agent app has no Edit menu to send it.
@@ -64,6 +65,7 @@ enum PanelCommand: Equatable {
         case ("l", false): self = .pickTarget
         case ("p", true): self = .toggleAutoTranslate
         case ("e", true): self = .switchEngine
+        case ("e", false): self = .deepLKey
         case ("c", false): self = .copyTranslation
         case ("v", false): self = .translateClipboard
         case ("x", false): self = .clear

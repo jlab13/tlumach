@@ -15,6 +15,11 @@ enum EngineFailure: Error, Equatable, Sendable {
     case http(Int)
     case dailyLimit
     case refused
+    case languageNotSupported
+    case keyRejected
+    case tooManyRequests
+    case quotaExceeded
+    case unavailable
 
     /// The words the status line shows.
     var message: String {
@@ -25,6 +30,11 @@ enum EngineFailure: Error, Equatable, Sendable {
         case .http(let status): String(localized: "error \(status)", comment: "Engine failure reason: HTTP status")
         case .dailyLimit: String(localized: "daily limit reached", comment: "Engine failure reason")
         case .refused: String(localized: "refused", comment: "Engine failure reason")
+        case .languageNotSupported: String(localized: "language not supported", comment: "Engine failure reason")
+        case .keyRejected: String(localized: "key rejected", comment: "Engine failure reason: DeepL refused the API key")
+        case .tooManyRequests: String(localized: "too many requests", comment: "Engine failure reason")
+        case .quotaExceeded: String(localized: "quota exceeded", comment: "Engine failure reason: DeepL monthly quota spent")
+        case .unavailable: String(localized: "unavailable", comment: "Engine failure reason: server error")
         }
     }
 }

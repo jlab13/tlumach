@@ -15,7 +15,8 @@ enum Shortcuts {
             ("⌘⇧V", String(localized: "translate the clipboard", comment: "Shortcut list")),
             ("⌘⇧X", String(localized: "clear both panes", comment: "Shortcut list")),
             ("⌘P", String(localized: "translate while typing on / off", comment: "Shortcut list")),
-            ("⌘E", String(localized: "switch engine", comment: "Shortcut list")),
+            ("⌘E", String(localized: "switch engine: Google / DeepL", comment: "Shortcut list")),
+            ("⌘⇧E", String(localized: "set, replace or forget the DeepL key", comment: "Shortcut list")),
             ("Tab / ⇧Tab", String(localized: "move between panes", comment: "Shortcut list")),
             (String(localized: "F1 or ⌘/", comment: "Shortcut list keys"),
              String(localized: "show this list", comment: "Shortcut list")),
@@ -24,7 +25,8 @@ enum Shortcuts {
     }
 }
 
-/// The F1 overlay: a two-column list of shortcuts.
+/// The F1 overlay: the shortcuts in two side-by-side columns, so the list
+/// fits the panel's height.
 @MainActor
 final class ShortcutsHelpView: NSVisualEffectView {
     override init(frame: NSRect) {
@@ -35,19 +37,32 @@ final class ShortcutsHelpView: NSVisualEffectView {
         wantsLayer = true
         layer?.cornerRadius = 10
 
-        let rows = Shortcuts.all.map { entry -> [NSView] in
+        let entries = Shortcuts.all
+        let half = (entries.count + 1) / 2
+        let cells = entries.map { entry -> [NSView] in
             let keys = NSTextField(labelWithString: entry.keys)
             keys.font = .monospacedSystemFont(ofSize: 12, weight: .semibold)
             keys.alignment = .right
-            let action = NSTextField(labelWithString: entry.action)
+            // Long descriptions wrap instead of pushing the columns apart.
+            let action = NSTextField(wrappingLabelWithString: entry.action)
             action.font = .systemFont(ofSize: 12)
             action.textColor = .secondaryLabelColor
+            action.preferredMaxLayoutWidth = 220
+            action.widthAnchor.constraint(lessThanOrEqualToConstant: 220).isActive = true
             return [keys, action]
         }
+        // Row i holds entry i on the left and entry i + half on the right.
+        let rows = (0..<half).map { index -> [NSView] in
+            let right = index + half < cells.count ? cells[index + half] : [NSGridCell.emptyContentView, NSGridCell.emptyContentView]
+            return cells[index] + [NSGridCell.emptyContentView] + right
+        }
         let grid = NSGridView(views: rows)
-        grid.rowSpacing = 3
-        grid.columnSpacing = 14
+        grid.rowSpacing = 5
+        grid.columnSpacing = 10
         grid.column(at: 0).xPlacement = .trailing
+        grid.column(at: 2).width = 16
+        grid.column(at: 3).xPlacement = .trailing
+        for row in 0..<grid.numberOfRows { grid.row(at: row).yPlacement = .top }
 
         let title = NSTextField(labelWithString: String(localized: "Keyboard shortcuts", comment: "Shortcut list title"))
         title.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -64,6 +79,8 @@ final class ShortcutsHelpView: NSVisualEffectView {
             stack.centerXAnchor.constraint(equalTo: centerXAnchor),
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),
             stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 8),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16),
         ])
     }
 

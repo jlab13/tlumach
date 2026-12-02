@@ -151,3 +151,31 @@ struct LanguagePickerTests {
         #expect(picked?.1 == "de")
     }
 }
+
+@MainActor
+@Suite("Engine menu")
+struct EngineMenuTests {
+    private func titles(_ controller: TranslateViewController) -> [String] {
+        controller.enginePopup.itemArray.filter { !$0.isSeparatorItem }.map(\.title)
+    }
+
+    @Test func deepLAsksForAKeyUntilThereIsOne() {
+        let controller = TranslateViewController()
+        _ = controller.view
+        controller.updateEngineMenu(selected: .google, hasDeepLKey: false, usage: nil)
+        #expect(titles(controller).prefix(3) == ["Google", "DeepL…", "MyMemory"])
+        #expect(controller.chosenEngine == .google)
+        #expect(controller.enginePopup.lastItem?.tag == TranslateViewController.deepLKeyItemTag)
+    }
+
+    @Test func chosenDeepLShowsTheMonthsUsage() {
+        let controller = TranslateViewController()
+        _ = controller.view
+        controller.updateEngineMenu(selected: .deepl, hasDeepLKey: true, usage: DeepLUsage(used: 12_000, limit: 500_000))
+        #expect(controller.chosenEngine == .deepl)
+        #expect(controller.enginePopup.titleOfSelectedItem == "DeepL · 12k / 500k")
+
+        controller.updateEngineMenu(selected: .google, hasDeepLKey: true, usage: DeepLUsage(used: 12_000, limit: 500_000))
+        #expect(titles(controller).prefix(2) == ["Google", "DeepL"])
+    }
+}

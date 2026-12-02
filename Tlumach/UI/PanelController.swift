@@ -10,7 +10,15 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
     private let panel = TranslatePanel()
     private let content = TranslateViewController()
     let state: PanelState
-    private let translator: Translator
+    private var translator: Translator
+    private let transport: any HTTPTransport
+    private let keychain: KeychainStore
+    /// The saved DeepL API key; DeepL takes part only while there is one.
+    private var deepLKey: String?
+    /// This month's DeepL usage, read when the panel opens (spends no quota).
+    private var deepLUsage: DeepLUsage?
+    /// A key check or usage read in flight.
+    private var deepLRequest: Task<Void, Never>?
     /// The pending or running translation; replaced by each new one.
     private var translation: Task<Void, Never>?
     /// The texts of the last finished translation, to tell whether the
@@ -22,10 +30,22 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
 
     var isVisible: Bool { panel.isVisible }
 
-    init(state: PanelState = PanelState(), translator: Translator = Translator()) {
+    init(
+        state: PanelState = PanelState(),
+        transport: any HTTPTransport = URLSessionTransport(),
+        keychain: KeychainStore = .deepLKey
+    ) {
         self.state = state
-        self.translator = translator
+        self.transport = transport
+        self.keychain = keychain
+        let key = keychain.read()
+        deepLKey = key
+        translator = Self.makeTranslator(transport: transport, deepLKey: key)
         super.init()
+        // DeepL can't stay the chosen engine once its key is gone.
+        if state.settings.engine == .deepl && key == nil {
+            state.setEngine(.google)
+        }
         panel.contentViewController = content
         panel.setContentSize(NSSize(width: 760, height: 380))
         panel.delegate = self
@@ -37,11 +57,14 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         content.sourceChip.action = #selector(pickSource)
         content.targetChip.target = self
         content.targetChip.action = #selector(pickTarget)
-        content.engineChip.target = self
-        content.engineChip.action = #selector(switchEngine)
+        content.enginePopup.target = self
+        content.enginePopup.action = #selector(engineMenuChosen)
         content.picker.onPick = { [weak self] side, code in self?.pick(side, code: code) }
         content.accessButton.target = self
         content.accessButton.action = #selector(requestAccessibility)
+        content.keyPanel.onSubmit = { [weak self] key in self?.submitDeepLKey(key) }
+        content.keyPanel.onForget = { [weak self] in self?.forgetDeepLKey() }
+        content.keyPanel.onCancel = { [weak self] in self?.closeKeyPanel() }
         content.sourceTextView.delegate = self
 
         state.onChange = { [weak self] in self?.render() }
@@ -69,12 +92,24 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
             content.targetTextView.string = ""
             state.clearResultInfo()
         }
-        show()
+        show(selectingText: false)
+        // Text that just arrived is for reading: caret at its start, nothing
+        // highlighted, the beginning in view.
+        let source: NSTextView = content.sourceTextView
+        source.setSelectedRange(NSRange(location: 0, length: 0))
+        source.scrollRangeToVisible(NSRange(location: 0, length: 0))
         if !unchanged { translateNow() }
     }
 
     func show() {
+        show(selectingText: true)
+    }
+
+    /// - Parameter selectingText: on reopening, select the text left in the
+    ///   source pane so typing replaces it (arrows keep it).
+    private func show(selectingText: Bool) {
         updateAccessHint()
+        if !panel.isVisible { refreshDeepLUsage() }
         if !panel.isVisible {
             let frontmost = NSWorkspace.shared.frontmostApplication
             previousApp = frontmost == .current ? nil : frontmost
@@ -83,8 +118,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         let reopening = !panel.isVisible
         panel.makeKeyAndOrderFront(nil)
         content.focusSource()
-        if reopening {
-            // Typing replaces the previous text; arrows keep it.
+        if reopening && selectingText {
             content.sourceTextView.selectAll(nil)
         }
     }
@@ -95,6 +129,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         guard panel.isVisible else { return }
         content.hidePicker()
         content.hideHelp()
+        closeKeyPanel()
         panel.orderOut(nil)
         if NSApp.isActive, let previousApp {
             previousApp.activate()
@@ -112,6 +147,15 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
 
         if content.isHelpShown {
             if command == .escape || command == .help { content.hideHelp() }
+            return true
+        }
+
+        if content.isKeyPanelShown {
+            switch command {
+            case .escape: closeKeyPanel()
+            case .edit(let action): return NSApp.sendAction(action, to: nil, from: panel)
+            default: break
+            }
             return true
         }
 
@@ -146,6 +190,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         case .clear: clearPanes()
         case .toggleAutoTranslate: toggleAutoTranslate()
         case .switchEngine: switchEngine()
+        case .deepLKey: openKeyPanel()
         case .help: content.toggleHelp()
         case .edit(let action): NSApp.sendAction(action, to: nil, from: panel)
         }
@@ -317,16 +362,138 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         if on { retranslate() }
     }
 
-    /// Engines ⌘E cycles through. DeepL joins once it has a key (stage 6).
-    static let switchableEngines: [EngineID] = [.google, .mymemory]
-
+    /// ⌘E: Google ↔ DeepL. Choosing DeepL without a key asks for one, and
+    /// DeepL becomes the engine only once DeepL has accepted that key.
     @objc func switchEngine() {
-        let engines = Self.switchableEngines
-        let index = engines.firstIndex(of: state.settings.engine) ?? -1
-        let next = engines[(index + 1) % engines.count]
-        state.setEngine(next)
-        content.statusMessage = String(localized: "engine: \(next.title)", comment: "Status line: engine switched")
+        if state.settings.engine == .deepl {
+            select(.google)
+        } else if deepLKey == nil {
+            openKeyPanel()
+        } else {
+            select(.deepl)
+            refreshDeepLUsage()
+        }
+    }
+
+    /// A pick from the engine pop-up menu.
+    @objc private func engineMenuChosen() {
+        let chosen = content.chosenEngine
+        // The menu shows the chosen item until told otherwise; the choice
+        // only sticks once it is the engine (DeepL may still need a key).
+        render()
+        switch chosen {
+        case nil:
+            openKeyPanel()
+        case .deepl? where deepLKey == nil:
+            openKeyPanel()
+        case let engine? where engine != state.settings.engine:
+            select(engine)
+            if engine == .deepl { refreshDeepLUsage() }
+        default:
+            break
+        }
+    }
+
+    private func select(_ engine: EngineID) {
+        state.setEngine(engine)
+        content.statusMessage = String(localized: "engine: \(engine.title)", comment: "Status line: engine switched")
         retranslate()
+    }
+
+    // MARK: - DeepL key
+
+    @objc func openKeyPanel() {
+        content.showKeyPanel(hasKey: deepLKey != nil, usage: deepLUsage)
+    }
+
+    private func closeKeyPanel() {
+        deepLRequest?.cancel()
+        deepLRequest = nil
+        content.hideKeyPanel()
+    }
+
+    /// Checks a pasted key against /v2/usage, which spends no quota, and
+    /// keeps it only when DeepL accepts it.
+    private func submitDeepLKey(_ raw: String) {
+        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty, !key.contains(where: \.isWhitespace) else {
+            content.keyPanel.setStatus(
+                String(localized: "Paste the whole key from deepl.com/your-account/keys.", comment: "Key panel error"),
+                isError: true
+            )
+            return
+        }
+        content.keyPanel.setChecking(true)
+        content.keyPanel.setStatus(String(localized: "Checking the key with DeepL…", comment: "Key panel status"))
+
+        let transport = transport
+        deepLRequest?.cancel()
+        deepLRequest = Task { [weak self] in
+            do {
+                let usage = try await DeepLAPI.usage(key: key, transport: transport)
+                self?.keyAccepted(key, usage: usage)
+            } catch is CancellationError {
+                return
+            } catch {
+                let reason = (error as? EngineFailure)?.message ?? error.localizedDescription
+                self?.content.keyPanel.setChecking(false)
+                self?.content.keyPanel.setStatus("DeepL: \(reason)", isError: true)
+            }
+        }
+    }
+
+    private func keyAccepted(_ key: String, usage: DeepLUsage) {
+        content.keyPanel.setChecking(false)
+        guard keychain.save(key) else {
+            content.keyPanel.setStatus(
+                String(localized: "The key is valid but could not be saved in the keychain.", comment: "Key panel error"),
+                isError: true
+            )
+            return
+        }
+        deepLKey = key
+        deepLUsage = usage
+        translator = Self.makeTranslator(transport: transport, deepLKey: key)
+        closeKeyPanel()
+        if state.settings.engine == .deepl {
+            content.statusMessage = String(localized: "DeepL key saved", comment: "Status line")
+            render()
+            retranslate()
+        } else {
+            select(.deepl)
+        }
+    }
+
+    private func forgetDeepLKey() {
+        keychain.delete()
+        deepLKey = nil
+        deepLUsage = nil
+        translator = Self.makeTranslator(transport: transport, deepLKey: nil)
+        closeKeyPanel()
+        if state.settings.engine == .deepl {
+            select(.google)
+        }
+        render()
+        content.statusMessage = String(localized: "DeepL key forgotten", comment: "Status line")
+    }
+
+    /// Reads this month's usage for the engine chip; spends no quota.
+    private func refreshDeepLUsage() {
+        guard let key = deepLKey, state.settings.engine == .deepl else { return }
+        let transport = transport
+        Task { [weak self] in
+            guard let usage = try? await DeepLAPI.usage(key: key, transport: transport),
+                  let self, self.deepLKey == key
+            else { return }
+            self.deepLUsage = usage
+            self.render()
+        }
+    }
+
+    static func makeTranslator(transport: any HTTPTransport, deepLKey: String?) -> Translator {
+        var engines: [any TranslationEngine] = [GoogleEngine(), MyMemoryEngine()]
+        if let deepLKey { engines.append(DeepLEngine(key: deepLKey)) }
+        return Translator(transport: transport, engines: engines)
     }
 
     /// Translates the source again after the pair or engine changed, if
@@ -338,6 +505,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
 
     private func render() {
         content.render(state)
+        content.updateEngineMenu(selected: state.settings.engine, hasDeepLKey: deepLKey != nil, usage: deepLUsage)
     }
 
     // MARK: - Status line

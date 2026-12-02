@@ -12,6 +12,16 @@
         }
       }
     },
+    "A key is saved. Paste another to replace it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ збережено. Вставте інший, щоб замінити його."
+          }
+        }
+      }
+    },
     "AUTO": {
       "localizations": {
         "uk": {
@@ -48,6 +58,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дозволити читати виділений текст…"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
+          }
+        }
+      }
+    },
+    "Check and Save": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити й зберегти"
+          }
+        }
+      }
+    },
+    "Checking the key with DeepL…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевіряю ключ у DeepL…"
+          }
+        }
+      }
+    },
+    "DeepL API Key…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ DeepL API…"
+          }
+        }
+      }
+    },
+    "DeepL API key": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ DeepL API"
+          }
+        }
+      }
+    },
+    "DeepL key forgotten": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ключ DeepL видалено"
+          }
+        }
+      }
+    },
+    "DeepL key saved": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ключ DeepL збережено"
           }
         }
       }
@@ -92,6 +172,26 @@
         }
       }
     },
+    "Forget Key": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити ключ"
+          }
+        }
+      }
+    },
+    "Get a key at deepl.com…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отримати ключ на deepl.com…"
+          }
+        }
+      }
+    },
     "Keyboard shortcuts": {
       "localizations": {
         "uk": {
@@ -108,6 +208,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити Tlumach"
+          }
+        }
+      }
+    },
+    "Paste the whole key from deepl.com/your-account/keys.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставте ключ повністю з deepl.com/your-account/keys."
+          }
+        }
+      }
+    },
+    "Paste your DeepL API key": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставте ключ DeepL API"
           }
         }
       }
@@ -142,12 +262,32 @@
         }
       }
     },
+    "The key is valid but could not be saved in the keychain.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ правильний, але зберегти його в Ключарі не вдалося."
+          }
+        }
+      }
+    },
     "The selection is read only when you press these keys, and the text goes only to the translation engine you chose. Without the permission, everything else works: type or paste text into the panel.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Виділення читається лише тоді, коли ви натискаєте ці клавіші, і текст надсилається тільки вибраному рушію перекладу. Без дозволу все інше працює: вводьте або вставляйте текст у панель."
+          }
+        }
+      }
+    },
+    "This month: %@ characters.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього місяця: %@ символів."
           }
         }
       }
@@ -178,6 +318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Навіщо це потрібно?"
+          }
+        }
+      }
+    },
+    "With a key, DeepL translates first and Google backs it up. The Free plan covers 500,000 characters a month. The key is checked with DeepL, which spends no quota, and kept in your keychain.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З ключем першим перекладає DeepL, а Google його підстраховує. Безкоштовний план дає 500 000 символів на місяць. Ключ перевіряється в DeepL без витрати квоти й зберігається в Ключарі."
           }
         }
       }
@@ -302,6 +452,26 @@
         }
       }
     },
+    "key rejected": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ключ відхилено"
+          }
+        }
+      }
+    },
+    "language not supported": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мова не підтримується"
+          }
+        }
+      }
+    },
     "macOS lets an app read text selected in other apps only with the Accessibility permission (Privacy & Security → Accessibility). Tlumach uses it for two things: ⌥⌘K opens the panel already translating what you selected, and ⌘C+C translates what you copy.": {
       "localizations": {
         "uk": {
@@ -372,12 +542,32 @@
         }
       }
     },
+    "quota exceeded": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "квоту вичерпано"
+          }
+        }
+      }
+    },
     "refused": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "відмова"
+          }
+        }
+      }
+    },
+    "set, replace or forget the DeepL key": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "задати, замінити чи видалити ключ DeepL"
           }
         }
       }
@@ -412,12 +602,12 @@
         }
       }
     },
-    "switch engine": {
+    "switch engine: Google / DeepL": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "змінити рушій"
+            "value": "змінити рушій: Google / DeepL"
           }
         }
       }
@@ -428,6 +618,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "тайм-аут"
+          }
+        }
+      }
+    },
+    "too many requests": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "забагато запитів"
           }
         }
       }
@@ -498,6 +698,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "перекладаю…"
+          }
+        }
+      }
+    },
+    "unavailable": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "недоступний"
           }
         }
       }
