@@ -20,6 +20,8 @@ enum EngineFailure: Error, Equatable, Sendable {
     case tooManyRequests
     case quotaExceeded
     case unavailable
+    case notDownloaded
+    case cannotDetect
 
     /// The words the status line shows.
     var message: String {
@@ -35,6 +37,11 @@ enum EngineFailure: Error, Equatable, Sendable {
         case .tooManyRequests: String(localized: "too many requests", comment: "Engine failure reason")
         case .quotaExceeded: String(localized: "quota exceeded", comment: "Engine failure reason: DeepL monthly quota spent")
         case .unavailable: String(localized: "unavailable", comment: "Engine failure reason: server error")
+        case .notDownloaded: String(
+            localized: "language not downloaded: System Settings → General → Language & Region → Translation Languages…",
+            comment: "Engine failure reason: Apple translation language pack missing; the path must match System Settings"
+        )
+        case .cannotDetect: String(localized: "couldn't detect the language", comment: "Engine failure reason")
         }
     }
 }

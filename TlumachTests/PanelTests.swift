@@ -163,7 +163,7 @@ struct EngineMenuTests {
         let controller = TranslateViewController()
         _ = controller.view
         controller.updateEngineMenu(selected: .google, hasDeepLKey: false, usage: nil)
-        #expect(titles(controller).prefix(3) == ["Google", "DeepL…", "MyMemory"])
+        #expect(titles(controller).prefix(4) == ["Google", "DeepL…", "Apple", "MyMemory"])
         #expect(controller.chosenEngine == .google)
         #expect(controller.enginePopup.lastItem?.tag == TranslateViewController.deepLKeyItemTag)
     }

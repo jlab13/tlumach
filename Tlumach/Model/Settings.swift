@@ -3,12 +3,14 @@ import Foundation
 enum EngineID: String, Codable, CaseIterable, Sendable {
     case google
     case deepl
+    case apple
     case mymemory
 
     var title: String {
         switch self {
         case .google: "Google"
         case .deepl: "DeepL"
+        case .apple: "Apple"
         case .mymemory: "MyMemory"
         }
     }

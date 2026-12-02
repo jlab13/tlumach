@@ -52,13 +52,16 @@ enum TranslationError: Error, Equatable {
 struct Translator: Sendable {
     private let transport: any HTTPTransport
     private let engines: [EngineID: any TranslationEngine]
+    private let directEngines: [EngineID: any DirectTranslationEngine]
 
     init(
         transport: any HTTPTransport = URLSessionTransport(),
-        engines: [any TranslationEngine] = [GoogleEngine(), MyMemoryEngine()]
+        engines: [any TranslationEngine] = [GoogleEngine(), MyMemoryEngine()],
+        directEngines: [any DirectTranslationEngine] = [AppleEngine()]
     ) {
         self.transport = transport
         self.engines = Dictionary(uniqueKeysWithValues: engines.map { ($0.id, $0) })
+        self.directEngines = Dictionary(uniqueKeysWithValues: directEngines.map { ($0.id, $0) })
     }
 
     /// The preference is not a whitelist: the other engines still back it
@@ -68,8 +71,10 @@ struct Translator: Sendable {
         case .deepl: [.deepl, .google, .mymemory]
         case .mymemory: [.mymemory, .google]
         case .google: [.google, .mymemory]
+        // Chosen because the text must stay on this Mac: no online fallback.
+        case .apple: [.apple]
         }
-        return order.filter { engines[$0] != nil }
+        return order.filter { engines[$0] != nil || directEngines[$0] != nil }
     }
 
     func translate(_ request: TranslationRequest) async throws -> TranslationResult {
@@ -123,9 +128,16 @@ struct Translator: Sendable {
 
         var skipped: [SkippedEngine] = []
         for id in order(preferring: request.engine) {
-            guard let engine = engines[id] else { continue }
             do {
-                var result = try await run(engine, text: request.text, from: from, to: to)
+                var result: TranslationResult
+                if let direct = directEngines[id] {
+                    let piece = try await direct.translate(request.text, from: from, to: to)
+                    result = TranslationResult(text: piece.text, engine: id, detected: piece.detected)
+                } else if let engine = engines[id] {
+                    result = try await run(engine, text: request.text, from: from, to: to)
+                } else {
+                    continue
+                }
                 result.detected = LanguageCode.tableCode(result.detected) ?? sourceCode
                 result.skipped = skipped
                 return result

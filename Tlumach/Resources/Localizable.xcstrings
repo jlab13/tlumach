@@ -402,6 +402,16 @@
         }
       }
     },
+    "couldn't detect the language": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не вдалося визначити мову"
+          }
+        }
+      }
+    },
     "daily limit reached": {
       "localizations": {
         "uk": {
@@ -458,6 +468,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ключ відхилено"
+          }
+        }
+      }
+    },
+    "language not downloaded: System Settings → General → Language & Region → Translation Languages…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мову не завантажено: Системні параметри → Загальні → Мова і регіон → Мови перекладу…"
           }
         }
       }
