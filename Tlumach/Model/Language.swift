@@ -56,7 +56,6 @@ extension Language {
     static let all: [Language] = [
         Language(code: "auto", name: "Detect language", native: "Auto"),
         Language(code: "en", name: "English", native: "English"),
-        Language(code: "ru", name: "Russian", native: "Русский"),
         Language(code: "ky", name: "Kyrgyz", native: "Кыргызча"),
         Language(code: "kk", name: "Kazakh", native: "Қазақша"),
         Language(code: "uz", name: "Uzbek", native: "Oʻzbekcha"),
@@ -126,8 +125,12 @@ extension Language {
 
     static func exists(_ code: String) -> Bool { index[code] != nil }
 
-    /// The fallback pair partner: English, or Russian when English is taken.
-    static func alternate(for code: String) -> String { code == "en" ? "ru" : "en" }
+    /// The fallback pair partner: English, or — when English is taken — the
+    /// user's own language, Ukrainian if that is English too.
+    static func alternate(for code: String, preferred: String = Language.preferred()) -> String {
+        guard code == "en" else { return "en" }
+        return preferred == "en" ? "uk" : preferred
+    }
 
     /// Languages matching `query` by code prefix, English or native name.
     /// Code-prefix matches come first, so "e" lands on English before French.

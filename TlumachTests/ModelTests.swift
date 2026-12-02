@@ -59,6 +59,13 @@ struct LanguageTests {
         #expect(Language.displayName(for: chinese, uiLanguage: "uk").hasPrefix("Китайська"))
     }
 
+    @Test func alternateNeverRepeatsTheLanguage() {
+        #expect(Language.alternate(for: "uk", preferred: "uk") == "en")
+        #expect(Language.alternate(for: "en", preferred: "de") == "de")
+        #expect(Language.alternate(for: "en", preferred: "en") == "uk")
+        #expect(!Language.exists("ru"))
+    }
+
     @Test func preferredSkipsUnknownLanguages() {
         #expect(Language.preferred(from: ["haw-US", "uk-UA", "en-US"]) == "uk")
         #expect(Language.preferred(from: ["haw-US"]) == "en")
@@ -170,7 +177,8 @@ struct PanelStateTests {
         state.detected = "en"
         state.swapLanguages()
         #expect(state.settings.source == "en")
-        #expect(state.settings.target == "ru")
+        #expect(state.settings.target == Language.alternate(for: "en"))
+        #expect(state.settings.target != "en")
     }
 
     @Test func targetCannotBeAuto() {
