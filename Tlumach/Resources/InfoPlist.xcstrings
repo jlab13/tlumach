@@ -1,0 +1,16 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "NSAccessibilityUsageDescription": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tlumach читає виділений вами текст, щоб його перекласти."
+          }
+        }
+      }
+    }
+  }
+}

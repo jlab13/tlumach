@@ -26,19 +26,19 @@ final class StatusItemController: NSObject {
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
 
-        let open = NSMenuItem(title: "Open Tlumach", action: #selector(openPanel), keyEquivalent: "k")
+        let open = NSMenuItem(title: String(localized: "Open Tlumach", comment: "Menu item"), action: #selector(openPanel), keyEquivalent: "k")
         open.keyEquivalentModifierMask = [.option, .command]
         open.target = self
         menu.addItem(open)
 
         menu.addItem(.separator())
 
-        let about = NSMenuItem(title: "About Tlumach", action: #selector(showAbout), keyEquivalent: "")
+        let about = NSMenuItem(title: String(localized: "About Tlumach", comment: "Menu item"), action: #selector(showAbout), keyEquivalent: "")
         about.target = self
         menu.addItem(about)
 
         menu.addItem(
-            NSMenuItem(title: "Quit Tlumach", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            NSMenuItem(title: String(localized: "Quit Tlumach", comment: "Menu item"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         )
         return menu
     }

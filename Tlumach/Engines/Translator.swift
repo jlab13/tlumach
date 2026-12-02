@@ -15,7 +15,7 @@ struct TranslationRequest: Sendable, Equatable {
 
 struct SkippedEngine: Sendable, Equatable {
     var engine: EngineID
-    var reason: String
+    var reason: EngineFailure
 }
 
 struct TranslationResult: Sendable, Equatable {
@@ -37,8 +37,10 @@ enum TranslationError: Error, Equatable {
 
     var message: String {
         switch self {
-        case .unsupportedLanguage(let code): "unsupported language code: \(code)"
-        case .noEngine: "no engine answered — check the network or the daily rate limit"
+        case .unsupportedLanguage(let code):
+            String(localized: "unsupported language code: \(code)")
+        case .noEngine:
+            String(localized: "no engine answered — check the network or the daily rate limit")
         }
     }
 }
@@ -128,7 +130,7 @@ struct Translator: Sendable {
                 result.skipped = skipped
                 return result
             } catch let failure as EngineFailure {
-                skipped.append(SkippedEngine(engine: id, reason: failure.reason))
+                skipped.append(SkippedEngine(engine: id, reason: failure))
             }
         }
         throw TranslationError.noEngine(skipped: skipped)
@@ -151,11 +153,11 @@ struct Translator: Sendable {
             do {
                 reply = try await transport.send(engine.request(for: chunk, from: from, to: to))
             } catch let error as TransportError {
-                throw EngineFailure(reason: error == .timeout ? "timeout" : "unreachable")
+                throw error == .timeout ? EngineFailure.timeout : EngineFailure.unreachable
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
-                throw EngineFailure(reason: "unreachable")
+                throw EngineFailure.unreachable
             }
             try Task.checkCancellation()
             let piece = try engine.parse(reply)

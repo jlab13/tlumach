@@ -12,10 +12,42 @@ struct Language: Hashable, Sendable, Identifiable {
     var id: String { code }
 
     /// "EN", "ZH-CN" — what fits on a chip.
-    var chip: String { code.uppercased() }
+    var chip: String {
+        code == Self.autoCode ? String(localized: "AUTO", comment: "Chip for automatic language detection") : code.uppercased()
+    }
 
     /// "English (English)" feels silly; the native name is the interesting one.
     var subtitle: String { native == name ? code : native }
+
+    /// The name in the app's UI language: the table's English name in the
+    /// English UI, the system's name for the language otherwise ("Німецька").
+    var displayName: String {
+        Self.displayName(for: self, uiLanguage: Self.uiLanguage)
+    }
+
+    /// The language the app's UI is shown in ("en", "uk").
+    static var uiLanguage: String {
+        Bundle.main.preferredLocalizations.first ?? "en"
+    }
+
+    static func displayName(for language: Language, uiLanguage: String) -> String {
+        if language.code == autoCode {
+            return String(localized: "Detect language", comment: "Language picker entry for automatic detection")
+        }
+        guard uiLanguage != "en" else { return language.name }
+        // Identifiers the system names better than the table codes do.
+        let identifier = switch language.code {
+        case "zh-CN": "zh-Hans"
+        case "zh-TW": "zh-Hant"
+        case "tl": "fil"
+        default: language.code
+        }
+        let locale = Locale(identifier: uiLanguage)
+        guard let name = locale.localizedString(forIdentifier: identifier), !name.isEmpty else {
+            return language.name
+        }
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
 
     static let autoCode = "auto"
 }
@@ -108,7 +140,9 @@ extension Language {
         for language in all {
             if language.code.lowercased().hasPrefix(q) {
                 byPrefix.append(language)
-            } else if language.name.lowercased().contains(q) || language.native.lowercased().contains(q) {
+            } else if language.name.lowercased().contains(q)
+                        || language.native.lowercased().contains(q)
+                        || language.displayName.lowercased().contains(q) {
                 byName.append(language)
             }
         }

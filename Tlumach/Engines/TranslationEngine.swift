@@ -7,10 +7,26 @@ struct ChunkTranslation: Sendable, Equatable {
     var detected: String?
 }
 
-/// Why an engine gave up, in the words the status line shows.
-struct EngineFailure: Error, Equatable {
-    var reason: String
-    static let badAnswer = EngineFailure(reason: "bad answer")
+/// Why an engine gave up.
+enum EngineFailure: Error, Equatable, Sendable {
+    case timeout
+    case unreachable
+    case badAnswer
+    case http(Int)
+    case dailyLimit
+    case refused
+
+    /// The words the status line shows.
+    var message: String {
+        switch self {
+        case .timeout: String(localized: "timeout", comment: "Engine failure reason")
+        case .unreachable: String(localized: "unreachable", comment: "Engine failure reason")
+        case .badAnswer: String(localized: "bad answer", comment: "Engine failure reason")
+        case .http(let status): String(localized: "error \(status)", comment: "Engine failure reason: HTTP status")
+        case .dailyLimit: String(localized: "daily limit reached", comment: "Engine failure reason")
+        case .refused: String(localized: "refused", comment: "Engine failure reason")
+        }
+    }
 }
 
 /// One translation backend: how to ask it, and how to read its answer.
@@ -24,13 +40,6 @@ protocol TranslationEngine: Sendable {
     /// `from` is a normalized code or "auto"; `to` is never "auto".
     func request(for chunk: String, from: String, to: String) -> HTTPRequest
     func parse(_ reply: HTTPReply) throws(EngineFailure) -> ChunkTranslation
-}
-
-extension EngineFailure {
-    /// The generic reason for a reply that is not a 2xx.
-    static func http(_ status: Int) -> EngineFailure {
-        EngineFailure(reason: "error \(status)")
-    }
 }
 
 /// Parses untrusted JSON without throwing.

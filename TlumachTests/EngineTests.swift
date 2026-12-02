@@ -165,7 +165,7 @@ struct MyMemoryEngineTests {
 
     @Test func spentQuotaIsAFailure() {
         let body = #"{"responseData":{"translatedText":"MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS"},"responseStatus":200}"#
-        #expect(throws: EngineFailure(reason: "daily limit reached")) { try engine.parse(reply(body)) }
+        #expect(throws: EngineFailure.dailyLimit) { try engine.parse(reply(body)) }
     }
 
     @Test func refusedStatusIsAFailure() {
@@ -200,7 +200,7 @@ struct TranslatorTests {
         let result = try await Translator(transport: transport).translate(request("hello"))
         #expect(result.engine == .mymemory)
         #expect(result.detected == "en")
-        #expect(result.skipped == [SkippedEngine(engine: .google, reason: "timeout")])
+        #expect(result.skipped == [SkippedEngine(engine: .google, reason: .timeout)])
     }
 
     @Test func preferenceOnlyReorders() {
@@ -216,8 +216,8 @@ struct TranslatorTests {
             request.url.host == googleHost ? reply("<html>", status: 503) : reply("{}", status: 200)
         }
         await #expect(throws: TranslationError.noEngine(skipped: [
-            SkippedEngine(engine: .google, reason: "error 503"),
-            SkippedEngine(engine: .mymemory, reason: "refused"),
+            SkippedEngine(engine: .google, reason: .http(503)),
+            SkippedEngine(engine: .mymemory, reason: .refused),
         ])) {
             try await Translator(transport: transport).translate(request("hello"))
         }

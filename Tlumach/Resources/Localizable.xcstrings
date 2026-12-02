@@ -1,0 +1,456 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "%@ · Esc close · F1 shortcuts": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Esc — закрити · F1 — скорочення"
+          }
+        }
+      }
+    },
+    "AUTO": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "АВТО"
+          }
+        }
+      }
+    },
+    "About Tlumach": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Про Tlumach"
+          }
+        }
+      }
+    },
+    "Detect language": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Визначити мову"
+          }
+        }
+      }
+    },
+    "F1 or Esc hides this list": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1 або Esc ховає цей список"
+          }
+        }
+      }
+    },
+    "F1 or ⌘/": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F1 або ⌘/"
+          }
+        }
+      }
+    },
+    "Filter languages": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук мови"
+          }
+        }
+      }
+    },
+    "Keyboard shortcuts": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клавіатурні скорочення"
+          }
+        }
+      }
+    },
+    "Open Tlumach": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити Tlumach"
+          }
+        }
+      }
+    },
+    "Quit Tlumach": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вийти з Tlumach"
+          }
+        }
+      }
+    },
+    "Source  ⌘1": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оригінал  ⌘1"
+          }
+        }
+      }
+    },
+    "Target  ⌘2": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переклад  ⌘2"
+          }
+        }
+      }
+    },
+    "already %@ → %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "уже %@ → %@"
+          }
+        }
+      }
+    },
+    "bad answer": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "некоректна відповідь"
+          }
+        }
+      }
+    },
+    "clear both panes": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "очистити обидві панелі"
+          }
+        }
+      }
+    },
+    "clipboard has no text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "у буфері немає тексту"
+          }
+        }
+      }
+    },
+    "close the picker or this list, then the panel": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "закрити вибір мови чи цей список, потім панель"
+          }
+        }
+      }
+    },
+    "copied": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "скопійовано"
+          }
+        }
+      }
+    },
+    "copy the translation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "скопіювати переклад"
+          }
+        }
+      }
+    },
+    "daily limit reached": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "денний ліміт вичерпано"
+          }
+        }
+      }
+    },
+    "engine: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "рушій: %@"
+          }
+        }
+      }
+    },
+    "error %lld": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "помилка %lld"
+          }
+        }
+      }
+    },
+    "focus the source / translation pane": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "перейти до оригіналу / перекладу"
+          }
+        }
+      }
+    },
+    "move between panes": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "перейти до іншої панелі"
+          }
+        }
+      }
+    },
+    "no engine answered — check the network or the daily rate limit": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "жоден рушій не відповів — перевірте мережу або денний ліміт"
+          }
+        }
+      }
+    },
+    "nothing to copy": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нічого копіювати"
+          }
+        }
+      }
+    },
+    "open / close the panel": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відкрити / закрити панель"
+          }
+        }
+      }
+    },
+    "pick the source language": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "вибрати мову оригіналу"
+          }
+        }
+      }
+    },
+    "pick the target language": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "вибрати мову перекладу"
+          }
+        }
+      }
+    },
+    "refused": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "відмова"
+          }
+        }
+      }
+    },
+    "show this list": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "показати цей список"
+          }
+        }
+      }
+    },
+    "swap languages and panes": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "поміняти мови й панелі місцями"
+          }
+        }
+      }
+    },
+    "swapped": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "поміняно місцями"
+          }
+        }
+      }
+    },
+    "switch engine": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "змінити рушій"
+          }
+        }
+      }
+    },
+    "timeout": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "тайм-аут"
+          }
+        }
+      }
+    },
+    "translate now": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "перекласти зараз"
+          }
+        }
+      }
+    },
+    "translate the clipboard": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "перекласти вміст буфера"
+          }
+        }
+      }
+    },
+    "translate while typing": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "переклад під час набору"
+          }
+        }
+      }
+    },
+    "translate while typing on / off": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "переклад під час набору: увімк. / вимк."
+          }
+        }
+      }
+    },
+    "translate while typing: off": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "переклад під час набору: вимкнено"
+          }
+        }
+      }
+    },
+    "translate while typing: on": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "переклад під час набору: увімкнено"
+          }
+        }
+      }
+    },
+    "translating…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "перекладаю…"
+          }
+        }
+      }
+    },
+    "unreachable": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "недоступний"
+          }
+        }
+      }
+    },
+    "unsupported language code: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "непідтримуваний код мови: %@"
+          }
+        }
+      }
+    },
+    "⌘↩ to translate": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘↩ — перекласти"
+          }
+        }
+      }
+    }
+  }
+}

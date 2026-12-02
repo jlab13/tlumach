@@ -33,6 +33,13 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
 
         content.swapButton.target = self
         content.swapButton.action = #selector(swapLanguages)
+        content.sourceChip.target = self
+        content.sourceChip.action = #selector(pickSource)
+        content.targetChip.target = self
+        content.targetChip.action = #selector(pickTarget)
+        content.engineChip.target = self
+        content.engineChip.action = #selector(switchEngine)
+        content.picker.onPick = { [weak self] side, code in self?.pick(side, code: code) }
         content.sourceTextView.delegate = self
 
         state.onChange = { [weak self] in self?.render() }
@@ -66,6 +73,8 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
     /// the next open; a translation in flight still lands in them.
     func hide() {
         guard panel.isVisible else { return }
+        content.hidePicker()
+        content.hideHelp()
         panel.orderOut(nil)
         if NSApp.isActive, let previousApp {
             previousApp.activate()
@@ -76,48 +85,50 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
     // MARK: - Keys
 
     private func handleKey(_ event: NSEvent) -> Bool {
-        let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        switch (event.keyCode, modifiers) {
-        case (53, []): // Esc
-            hide()
-            return true
-        case (36, [.command]), (76, [.command]): // ⌘↩, ⌘ keypad Enter
-            translateNow()
-            return true
-        default:
-            return performEditShortcut(event, modifiers: modifiers)
+        guard let command = PanelCommand(event: event) else {
+            // Plain typing goes to the panes, unless the shortcut list covers them.
+            return content.isHelpShown
         }
+
+        if content.isHelpShown {
+            if command == .escape || command == .help { content.hideHelp() }
+            return true
+        }
+
+        if content.isPickerShown {
+            switch command {
+            case .escape: content.hidePicker()
+            case .pickSource, .focusSource: content.picker.setSide(.source)
+            case .pickTarget, .focusTarget: content.picker.setSide(.target)
+            case .nextPane: content.picker.toggleSide()
+            case .edit(let action): return NSApp.sendAction(action, to: nil, from: panel)
+            default: break
+            }
+            return true
+        }
+
+        perform(command)
+        return true
     }
 
-    /// ⌘X/C/V/A/Z and ⇧⌘Z. An agent app has no Edit menu to turn them into
-    /// actions, so they are sent to the focused text view from here.
-    private func performEditShortcut(_ event: NSEvent, modifiers: NSEvent.ModifierFlags) -> Bool {
-        guard modifiers == [.command] || modifiers == [.command, .shift],
-              let key = Self.latinKey(for: event)
-        else { return false }
-
-        let action: Selector? = switch (key, modifiers == [.command]) {
-        case ("x", true): #selector(NSText.cut(_:))
-        case ("c", true): #selector(NSText.copy(_:))
-        case ("v", true): #selector(NSText.paste(_:))
-        case ("a", true): #selector(NSText.selectAll(_:))
-        case ("z", true): Selector(("undo:"))
-        case ("z", false): Selector(("redo:"))
-        default: nil
+    private func perform(_ command: PanelCommand) {
+        switch command {
+        case .escape: hide()
+        case .translateNow: translateNow()
+        case .swap: swapLanguages()
+        case .pickSource: pickSource()
+        case .pickTarget: pickTarget()
+        case .focusSource: content.focusSource()
+        case .focusTarget: content.focusTarget()
+        case .nextPane: content.focusOtherPane()
+        case .copyTranslation: copyTranslation()
+        case .translateClipboard: translateClipboard()
+        case .clear: clearPanes()
+        case .toggleAutoTranslate: toggleAutoTranslate()
+        case .switchEngine: switchEngine()
+        case .help: content.toggleHelp()
+        case .edit(let action): NSApp.sendAction(action, to: nil, from: panel)
         }
-        guard let action else { return false }
-        return NSApp.sendAction(action, to: nil, from: panel)
-    }
-
-    /// The letter a ⌘-shortcut means. Layouts like Ukrainian type Latin
-    /// letters while ⌘ is held; when one doesn't, the US key position decides.
-    static func latinKey(for event: NSEvent) -> String? {
-        if let typed = event.characters?.lowercased(), typed.count == 1,
-           let scalar = typed.unicodeScalars.first, scalar.isASCII, scalar.properties.isAlphabetic {
-            return typed
-        }
-        let ansi: [UInt16: String] = [0: "a", 6: "z", 7: "x", 8: "c", 9: "v"]
-        return ansi[event.keyCode]
     }
 
     // MARK: - Translation
@@ -160,7 +171,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
             if let pause {
                 do { try await Task.sleep(for: pause) } catch { return }
             }
-            self?.content.statusMessage = "translating…"
+            self?.content.statusMessage = String(localized: "translating…", comment: "Status line")
             do {
                 let result = try await translator.translate(request)
                 self?.display(result, for: request)
@@ -201,7 +212,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
             content.sourceTextView.string = result
             content.targetTextView.string = source
             lastTranslation = (result, source)
-            content.statusMessage = "swapped"
+            content.statusMessage = String(localized: "swapped", comment: "Status line: panes swapped")
         } else if !source.allSatisfy(\.isWhitespace) {
             translateNow()
         }
@@ -219,6 +230,83 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
             && trimmedResult != source.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    @objc func pickSource() {
+        content.showPicker(side: .source, state: state)
+    }
+
+    @objc func pickTarget() {
+        content.showPicker(side: .target, state: state)
+    }
+
+    private func pick(_ side: PickerSide, code: String) {
+        let before = state.settings
+        switch side {
+        case .source: state.setSource(code)
+        case .target: state.setTarget(code)
+        }
+        content.hidePicker()
+        if state.settings != before { retranslate() }
+    }
+
+    func copyTranslation() {
+        let result = content.targetTextView.string
+        guard !result.allSatisfy(\.isWhitespace) else {
+            content.statusMessage = String(localized: "nothing to copy", comment: "Status line")
+            return
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(result, forType: .string)
+        content.statusMessage = String(localized: "copied", comment: "Status line: translation copied")
+    }
+
+    func translateClipboard() {
+        guard let text = NSPasteboard.general.string(forType: .string),
+              !text.allSatisfy(\.isWhitespace)
+        else {
+            content.statusMessage = String(localized: "clipboard has no text", comment: "Status line")
+            return
+        }
+        content.sourceTextView.string = text
+        content.focusSource()
+        translateNow()
+    }
+
+    func clearPanes() {
+        cancelTranslation()
+        lastTranslation = nil
+        content.reset()
+        state.clearResultInfo()
+        content.focusSource()
+    }
+
+    func toggleAutoTranslate() {
+        state.toggleAutoTranslate()
+        let on = state.settings.autoTranslate
+        content.statusMessage = on
+            ? String(localized: "translate while typing: on", comment: "Status line")
+            : String(localized: "translate while typing: off", comment: "Status line")
+        if on { retranslate() }
+    }
+
+    /// Engines ⌘E cycles through. DeepL joins once it has a key (stage 6).
+    static let switchableEngines: [EngineID] = [.google, .mymemory]
+
+    @objc func switchEngine() {
+        let engines = Self.switchableEngines
+        let index = engines.firstIndex(of: state.settings.engine) ?? -1
+        let next = engines[(index + 1) % engines.count]
+        state.setEngine(next)
+        content.statusMessage = String(localized: "engine: \(next.title)", comment: "Status line: engine switched")
+        retranslate()
+    }
+
+    /// Translates the source again after the pair or engine changed, if
+    /// there is anything to translate.
+    private func retranslate() {
+        guard !content.sourceTextView.string.allSatisfy(\.isWhitespace) else { return }
+        translateNow()
+    }
+
     private func render() {
         content.render(state)
     }
@@ -230,20 +318,23 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         if let retargeted = result.retargeted,
            let from = result.detected.flatMap(Language.byCode),
            let to = Language.byCode(retargeted) {
-            parts.append("already \(from.chip) → \(to.chip)")
+            parts.append(String(
+                localized: "already \(from.chip) → \(to.chip)",
+                comment: "Status line: text was in the target language already, translated into another"
+            ))
         }
         if let engine = result.engine {
             parts.append(engine.title)
         }
         for skip in result.skipped {
-            parts.append("\(skip.engine.title): \(skip.reason)")
+            parts.append("\(skip.engine.title): \(skip.reason.message)")
         }
         return parts.joined(separator: " · ")
     }
 
     static func describe(_ error: TranslationError) -> String {
         guard case .noEngine(let skipped) = error, !skipped.isEmpty else { return error.message }
-        let reasons = skipped.map { "\($0.engine.title): \($0.reason)" }.joined(separator: ", ")
+        let reasons = skipped.map { "\($0.engine.title): \($0.reason.message)" }.joined(separator: ", ")
         return "\(error.message) (\(reasons))"
     }
 

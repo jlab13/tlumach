@@ -51,6 +51,14 @@ struct LanguageTests {
         #expect(Language.code(forLocaleIdentifier: "POSIX") == nil)
     }
 
+    @Test func displayNameFollowsTheUILanguage() {
+        let german = Language.byCode("de")!
+        #expect(Language.displayName(for: german, uiLanguage: "en") == "German")
+        #expect(Language.displayName(for: german, uiLanguage: "uk") == "Німецька")
+        let chinese = Language.byCode("zh-TW")!
+        #expect(Language.displayName(for: chinese, uiLanguage: "uk").hasPrefix("Китайська"))
+    }
+
     @Test func preferredSkipsUnknownLanguages() {
         #expect(Language.preferred(from: ["haw-US", "uk-UA", "en-US"]) == "uk")
         #expect(Language.preferred(from: ["haw-US"]) == "en")
@@ -195,8 +203,9 @@ struct PanelStateTests {
         let temp = TempStore()
         defer { temp.cleanUp() }
         let state = makeState(source: "auto", target: "uk", temp: temp)
-        #expect(state.sourceChip == "AUTO")
+        let auto = Language.byCode("auto")!.chip
+        #expect(state.sourceChip == auto)
         state.detected = "en"
-        #expect(state.sourceChip == "AUTO · EN")
+        #expect(state.sourceChip == "\(auto) · EN")
     }
 }

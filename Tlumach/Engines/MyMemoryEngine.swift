@@ -26,14 +26,14 @@ struct MyMemoryEngine: TranslationEngine {
         let status = (parsed["responseStatus"] as? Int)
             ?? (parsed["responseStatus"] as? String).flatMap(Int.init)
         guard status == 200 else {
-            throw EngineFailure(reason: status == 429 ? "daily limit reached" : "refused")
+            throw status == 429 ? EngineFailure.dailyLimit : EngineFailure.refused
         }
 
         let data = parsed["responseData"] as? [String: Any] ?? [:]
         guard let text = data["translatedText"] as? String, !text.isEmpty else { throw .badAnswer }
         // MyMemory reports a spent quota inside the translated text itself.
         if text.contains("MYMEMORY WARNING") || text.contains("YOU USED ALL AVAILABLE FREE TRANSLATIONS") {
-            throw EngineFailure(reason: "daily limit reached")
+            throw .dailyLimit
         }
 
         let detected = (data["detectedLanguage"] as? String).flatMap { $0.isEmpty ? nil : $0 }
