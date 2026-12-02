@@ -45,6 +45,14 @@ targets:
         NSHumanReadableCopyright: "© 2026 Eugene Vorobkalo"
         NSAccessibilityUsageDescription: >-
           Tlumach reads the text you have selected so it can translate it.
+        # Services menu: "Translate with Tlumach" for selected text in any app.
+        NSServices:
+          - NSMenuItem:
+              default: Translate with Tlumach
+            NSMessage: translateService
+            NSPortName: Tlumach
+            NSSendTypes: [NSStringPboardType, public.plain-text]
+            NSRequiredContext: {}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jlab13.tlumach

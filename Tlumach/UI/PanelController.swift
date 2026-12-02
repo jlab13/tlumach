@@ -108,6 +108,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
     /// - Parameter selectingText: on reopening, select the text left in the
     ///   source pane so typing replaces it (arrows keep it).
     private func show(selectingText: Bool) {
+        Log.panel.debug("show (visible: \(self.panel.isVisible), key: \(self.panel.isKeyWindow))")
         updateAccessHint()
         if !panel.isVisible { refreshDeepLUsage() }
         if !panel.isVisible {
@@ -127,6 +128,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
     /// the next open; a translation in flight still lands in them.
     func hide() {
         guard panel.isVisible else { return }
+        Log.panel.debug("hide")
         content.hidePicker()
         content.hideHelp()
         closeKeyPanel()
@@ -541,6 +543,7 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         // The help popover takes the key focus for itself; that is not a
         // click elsewhere.
         if content.isAccessHelpShown { return }
+        Log.panel.debug("resigned key, new key window: \(NSApp.keyWindow.map { String(describing: type(of: $0)) } ?? "none", privacy: .public)")
         // Clicking elsewhere dismisses the overlay, like Spotlight.
         hide()
     }

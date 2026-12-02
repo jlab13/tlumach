@@ -202,6 +202,16 @@
         }
       }
     },
+    "No text to translate.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає тексту для перекладу."
+          }
+        }
+      }
+    },
     "Open Tlumach": {
       "localizations": {
         "uk": {

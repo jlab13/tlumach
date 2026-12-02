@@ -32,6 +32,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSLog("Tlumach: ⌥⌘K is taken by another app; open the panel from the menu bar")
         }
 
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
+
         doubleCopy.onDoubleCopy = { text in panelController.show(text: text) }
         updateDoubleCopy()
         accessWatcher = AccessibilityAccess.observe { [weak self] _ in
@@ -57,6 +60,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let text = await reader.selectedText()
             panelController.show(text: text)
         }
+    }
+
+    /// Services → "Translate with Tlumach": the system hands over the
+    /// selected text, so this works without the Accessibility permission.
+    @objc(translateService:userData:error:)
+    func translateService(
+        _ pasteboard: NSPasteboard,
+        userData: String?,
+        error: AutoreleasingUnsafeMutablePointer<NSString>
+    ) {
+        Log.input.debug("service invoked, types: \(pasteboard.types?.map(\.rawValue) ?? [], privacy: .public)")
+        guard let text = pasteboard.string(forType: .string), !text.allSatisfy(\.isWhitespace) else {
+            error.pointee = String(localized: "No text to translate.", comment: "Services error") as NSString
+            return
+        }
+        panelController?.show(text: text)
     }
 
     /// The ⌘C+C monitor runs while it is switched on and permitted.
