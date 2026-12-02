@@ -1,0 +1,34 @@
+PROJECT  := Tlumach.xcodeproj
+SCHEME   := Tlumach
+CONFIG   ?= Debug
+DERIVED  := build
+APP      := $(DERIVED)/Build/Products/$(CONFIG)/Tlumach.app
+XCB      := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIG) \
+            -derivedDataPath $(DERIVED) -destination 'platform=macOS,arch=$(shell uname -m)'
+
+.PHONY: all gen build run test clean
+
+all: build
+
+Configs/Signing.xcconfig:
+	@echo "Configs/Signing.xcconfig is missing: copy Configs/Signing.example.xcconfig and set DEVELOPMENT_TEAM" >&2
+	@exit 1
+
+$(PROJECT): project.yml Configs/Signing.xcconfig
+	xcodegen generate
+
+gen: Configs/Signing.xcconfig
+	xcodegen generate
+
+build: $(PROJECT)
+	$(XCB) build -quiet
+
+run: build
+	@pkill -x Tlumach || true
+	open "$(APP)"
+
+test: $(PROJECT)
+	$(XCB) test -quiet
+
+clean:
+	rm -rf $(DERIVED) $(PROJECT)

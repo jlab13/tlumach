@@ -1,0 +1,9 @@
+// Copy to Signing.xcconfig (git-ignored) and put your own Team ID here.
+// A stable Apple Development identity keeps the Accessibility permission
+// across rebuilds; ad-hoc signing makes macOS forget it every time.
+//
+// Find your Team ID: the OU field of
+//   security find-identity -v -p codesigning
+// or Xcode → Settings → Accounts.
+
+DEVELOPMENT_TEAM = XXXXXXXXXX
