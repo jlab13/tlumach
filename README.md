@@ -9,6 +9,8 @@ app, press a shortcut, read the translation — without leaving the keyboard.
 sibling of [omarchy-translate](https://github.com/jlab13/omarchy-translate),
 the same overlay for the Omarchy Linux shell.
 
+![Tlumach panel](design/screenshot.png)
+
 - Two panes, a language chip for each, a filterable language picker
 - Engines: Google (no key), DeepL (your API key), Apple (on-device), MyMemory
 - Translate while typing, or on demand
