@@ -18,13 +18,15 @@ cask "tlumach" do
   desc "Keyboard-first translation panel for the menu bar"
   homepage "https://github.com/jlab13/tlumach"
 
-  depends_on macos: ">= :tahoe"
+  depends_on macos: :tahoe
 
   app "Tlumach.app"
 
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Tlumach.app"]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/Tlumach.app"],
+        writable_paths: ["Tlumach.app"],
+        writable_base:  :appdir
   end
 
   uninstall quit: "com.jlab13.tlumach"
