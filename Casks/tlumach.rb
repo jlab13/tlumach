@@ -11,7 +11,7 @@
 # that the download put on it.
 cask "tlumach" do
   version "0.1.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "e395077accd3010f41779e69c997dba2b0fa259318e60548e10eb7a9ba1ebc14"
 
   url "https://github.com/jlab13/tlumach/releases/download/v#{version}/Tlumach-#{version}.dmg"
   name "Tlumach"
