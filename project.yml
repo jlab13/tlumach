@@ -42,7 +42,7 @@ targets:
         LSApplicationCategoryType: public.app-category.productivity
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         LSUIElement: true
-        NSHumanReadableCopyright: "© 2026 Eugene Vorobkalo"
+        NSHumanReadableCopyright: "© 2026 JLab13"
         NSAccessibilityUsageDescription: >-
           Tlumach reads the text you have selected so it can translate it.
         # Services menu: "Translate with Tlumach" for selected text in any app.
