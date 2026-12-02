@@ -2,9 +2,9 @@ import AppKit
 
 /// The panel's keyboard shortcuts, as shown by F1.
 enum Shortcuts {
-    static var all: [(keys: String, action: String)] {
+    static func all(openShortcut: String = Hotkey.defaultOpen.displayString) -> [(keys: String, action: String)] {
         [
-            ("⌥⌘K", String(localized: "open the panel on the selected text / close it", comment: "Shortcut list")),
+            (openShortcut, String(localized: "open the panel on the selected text / close it", comment: "Shortcut list")),
             ("⌘C+C", String(localized: "in any app: copy and translate", comment: "Shortcut list: the double-copy gesture")),
             ("⌘↩", String(localized: "translate now", comment: "Shortcut list")),
             ("⌘S", String(localized: "swap languages and panes", comment: "Shortcut list")),
@@ -29,6 +29,10 @@ enum Shortcuts {
 /// fits the panel's height.
 @MainActor
 final class ShortcutsHelpView: NSVisualEffectView {
+    private let stack = NSStackView()
+    private var grid: NSGridView?
+    private var openShortcut: String?
+
     override init(frame: NSRect) {
         super.init(frame: frame)
         material = .popover
@@ -37,7 +41,32 @@ final class ShortcutsHelpView: NSVisualEffectView {
         wantsLayer = true
         layer?.cornerRadius = 10
 
-        let entries = Shortcuts.all
+        let title = NSTextField(labelWithString: String(localized: "Keyboard shortcuts", comment: "Shortcut list title"))
+        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        let footer = NSTextField(labelWithString: String(localized: "F1 or Esc hides this list", comment: "Shortcut list footer"))
+        footer.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        footer.textColor = .tertiaryLabelColor
+
+        stack.setViews([title, footer], in: .center)
+        stack.orientation = .vertical
+        stack.spacing = 10
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 8),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16),
+        ])
+        reload(openShortcut: Hotkey.defaultOpen.displayString)
+    }
+
+    /// Rebuilds the list for the current open-panel shortcut.
+    func reload(openShortcut: String) {
+        guard openShortcut != self.openShortcut else { return }
+        self.openShortcut = openShortcut
+        let entries = Shortcuts.all(openShortcut: openShortcut)
         let half = (entries.count + 1) / 2
         let cells = entries.map { entry -> [NSView] in
             let keys = NSTextField(labelWithString: entry.keys)
@@ -64,24 +93,9 @@ final class ShortcutsHelpView: NSVisualEffectView {
         grid.column(at: 3).xPlacement = .trailing
         for row in 0..<grid.numberOfRows { grid.row(at: row).yPlacement = .top }
 
-        let title = NSTextField(labelWithString: String(localized: "Keyboard shortcuts", comment: "Shortcut list title"))
-        title.font = .systemFont(ofSize: 13, weight: .semibold)
-        let footer = NSTextField(labelWithString: String(localized: "F1 or Esc hides this list", comment: "Shortcut list footer"))
-        footer.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        footer.textColor = .tertiaryLabelColor
-
-        let stack = NSStackView(views: [title, grid, footer])
-        stack.orientation = .vertical
-        stack.spacing = 10
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
-            stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 8),
-            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16),
-        ])
+        if let old = self.grid { stack.removeView(old) }
+        stack.insertView(grid, at: 1, in: .center)
+        self.grid = grid
     }
 
     @available(*, unavailable)

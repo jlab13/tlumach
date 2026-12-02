@@ -233,6 +233,7 @@ final class TranslateViewController: NSViewController {
             ? String(localized: "translate while typing", comment: "Status line hint")
             : String(localized: "⌘↩ to translate", comment: "Status line hint")
         hints = String(localized: "\(auto) · Esc close · F1 shortcuts", comment: "Status line hints")
+        help.reload(openShortcut: state.settings.hotkey.displayString)
         updateStatus()
     }
 
@@ -335,7 +336,7 @@ final class TranslateViewController: NSViewController {
         title.preferredMaxLayoutWidth = 300
 
         let why = String(
-            localized: "macOS lets an app read text selected in other apps only with the Accessibility permission (Privacy & Security → Accessibility). Tlumach uses it for two things: ⌥⌘K opens the panel already translating what you selected, and ⌘C+C translates what you copy.",
+            localized: "macOS lets an app read text selected in other apps only with the Accessibility permission (Privacy & Security → Accessibility). Tlumach uses it for two things: the panel shortcut (⌥⌘K unless you changed it) opens the panel already translating what you selected, and ⌘C+C translates what you copy.",
             comment: "Popover explaining the Accessibility permission, first paragraph"
         )
         let privacy = String(

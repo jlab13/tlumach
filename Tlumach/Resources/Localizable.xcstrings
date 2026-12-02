@@ -62,6 +62,26 @@
         }
       }
     },
+    "Allowed: the panel shortcut and ⌘C+C can read the selection.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволено: скорочення панелі та ⌘C+C можуть читати виділення."
+          }
+        }
+      }
+    },
+    "Another app already uses this shortcut.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це скорочення вже використовує інший застосунок."
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "uk": {
@@ -88,6 +108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перевіряю ключ у DeepL…"
+          }
+        }
+      }
+    },
+    "Couldn't change the login item": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося змінити автозапуск"
           }
         }
       }
@@ -212,12 +242,52 @@
         }
       }
     },
+    "Not allowed: Tlumach can't read selected text.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не дозволено: Tlumach не може читати виділений текст."
+          }
+        }
+      }
+    },
+    "Open Login Items…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити «Автозапуск»…"
+          }
+        }
+      }
+    },
     "Open Tlumach": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити Tlumach"
+          }
+        }
+      }
+    },
+    "Open Tlumach at login": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкривати Tlumach під час входу в систему"
+          }
+        }
+      }
+    },
+    "Open the panel:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити панель:"
           }
         }
       }
@@ -252,12 +322,52 @@
         }
       }
     },
+    "Reset": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скинути"
+          }
+        }
+      }
+    },
+    "Selected text:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виділений текст:"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри…"
+          }
+        }
+      }
+    },
     "Source  ⌘1": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Оригінал  ⌘1"
+          }
+        }
+      }
+    },
+    "Startup:": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запуск:"
           }
         }
       }
@@ -302,12 +412,42 @@
         }
       }
     },
+    "Tlumach Settings": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметри Tlumach"
+          }
+        }
+      }
+    },
     "Translate on ⌘C+C": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Перекладати за ⌘C+C"
+          }
+        }
+      }
+    },
+    "Type the shortcut…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть скорочення…"
+          }
+        }
+      }
+    },
+    "Use at least one of ⌘, ⌥ or ⌃.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте хоча б одну з клавіш ⌘, ⌥ або ⌃."
           }
         }
       }
@@ -502,12 +642,22 @@
         }
       }
     },
-    "macOS lets an app read text selected in other apps only with the Accessibility permission (Privacy & Security → Accessibility). Tlumach uses it for two things: ⌥⌘K opens the panel already translating what you selected, and ⌘C+C translates what you copy.": {
+    "macOS asks you to allow it in System Settings → General → Login Items & Extensions.": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS дозволяє застосунку читати текст, виділений в інших застосунках, лише з дозволом «Доступність» (Приватність і безпека → Доступність). Tlumach використовує його для двох речей: ⌥⌘K відкриває панель одразу з перекладом виділеного, а ⌘C+C перекладає те, що ви копіюєте."
+            "value": "macOS просить дозволити це в Системних параметрах → Загальні → Автозапуск і розширення."
+          }
+        }
+      }
+    },
+    "macOS lets an app read text selected in other apps only with the Accessibility permission (Privacy & Security → Accessibility). Tlumach uses it for two things: the panel shortcut (⌥⌘K unless you changed it) opens the panel already translating what you selected, and ⌘C+C translates what you copy.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS дозволяє застосунку читати текст, виділений в інших застосунках, лише з дозволом «Доступність» (Приватність і безпека → Доступність). Tlumach використовує його для двох речей: скорочення панелі (⌥⌘K, якщо ви його не змінили) відкриває панель одразу з перекладом виділеного, а ⌘C+C перекладає те, що ви копіюєте."
           }
         }
       }

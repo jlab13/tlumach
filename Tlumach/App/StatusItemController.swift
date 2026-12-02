@@ -8,10 +8,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         var isDoubleCopyOn: () -> Bool
         var toggleDoubleCopy: () -> Void
         var requestAccess: () -> Void
+        var openHotkey: () -> Hotkey
+        var openSettings: () -> Void
     }
 
     private let statusItem: NSStatusItem
     private let actions: Actions
+    private var openItem: NSMenuItem?
     private var doubleCopyItem: NSMenuItem?
     private var accessItem: NSMenuItem?
 
@@ -43,6 +46,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         open.keyEquivalentModifierMask = [.option, .command]
         open.target = self
         menu.addItem(open)
+        openItem = open
 
         let doubleCopy = NSMenuItem(
             title: String(localized: "Translate on ⌘C+C", comment: "Menu item: toggle the double-copy gesture"),
@@ -62,6 +66,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
+        let settings = NSMenuItem(
+            title: String(localized: "Settings…", comment: "Menu item"),
+            action: #selector(openSettings), keyEquivalent: ","
+        )
+        settings.target = self
+        menu.addItem(settings)
+
         let about = NSMenuItem(
             title: String(localized: "About Tlumach", comment: "Menu item"),
             action: #selector(showAbout), keyEquivalent: ""
@@ -77,6 +88,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        // Show the current open-panel shortcut next to "Open Tlumach".
+        let hotkey = actions.openHotkey()
+        openItem?.keyEquivalent = hotkey.menuKeyEquivalent ?? ""
+        openItem?.keyEquivalentModifierMask = hotkey.modifiers
         let granted = AccessibilityAccess.isGranted
         doubleCopyItem?.state = actions.isDoubleCopyOn() ? .on : .off
         // Without the permission the gesture can't be seen; say why.
@@ -94,6 +109,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     @objc private func requestAccess() {
         actions.requestAccess()
+    }
+
+    @objc private func openSettings() {
+        actions.openSettings()
     }
 
     @objc private func showAbout() {

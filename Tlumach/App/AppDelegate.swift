@@ -1,5 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -9,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let selectionReader = SelectionReader()
     private let doubleCopy = DoubleCopyMonitor()
     private var accessWatcher: Task<Void, Never>?
+    private var settingsWindow: SettingsWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let panelController = PanelController()
@@ -22,15 +22,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 state.setDoubleCopy(!state.settings.doubleCopy)
                 self?.updateDoubleCopy()
             },
-            requestAccess: { AccessibilityAccess.request() }
+            requestAccess: { AccessibilityAccess.request() },
+            openHotkey: { state.settings.hotkey },
+            openSettings: { [weak self] in self?.showSettings() }
         ))
 
-        openHotkey = GlobalHotkey(keyCode: kVK_ANSI_K, modifiers: [.option, .command]) { [weak self] in
-            self?.hotkeyPressed()
-        }
-        if openHotkey == nil {
-            NSLog("Tlumach: ⌥⌘K is taken by another app; open the panel from the menu bar")
-        }
+        registerOpenHotkey()
 
         NSApp.servicesProvider = self
         NSUpdateDynamicServices()
@@ -40,7 +37,65 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         accessWatcher = AccessibilityAccess.observe { [weak self] _ in
             self?.updateDoubleCopy()
             self?.panelController?.updateAccessHint()
+            self?.settingsWindow?.refresh()
         }
+    }
+
+    // MARK: - Open-panel shortcut
+
+    /// Registers the saved shortcut. Returns false when the system refuses
+    /// it (another app owns the same combination).
+    @discardableResult
+    private func registerOpenHotkey() -> Bool {
+        guard let hotkey = panelController?.state.settings.hotkey else { return false }
+        openHotkey = nil
+        openHotkey = makeHotkey(hotkey)
+        if openHotkey == nil {
+            Log.input.error("open shortcut \(hotkey.displayString, privacy: .public) is taken")
+        }
+        return openHotkey != nil
+    }
+
+    private func makeHotkey(_ hotkey: Hotkey) -> GlobalHotkey? {
+        GlobalHotkey(keyCode: Int(hotkey.keyCode), modifiers: hotkey.modifiers) { [weak self] in
+            self?.hotkeyPressed()
+        }
+    }
+
+    /// Switches to a new shortcut, keeping the old one when the new one
+    /// can't be registered.
+    private func setOpenHotkey(_ hotkey: Hotkey) -> String? {
+        guard let state = panelController?.state else { return nil }
+        openHotkey = nil // free the old combination first, in case it is the same
+        guard let registered = makeHotkey(hotkey) else {
+            registerOpenHotkey()
+            return String(localized: "Another app already uses this shortcut.", comment: "Shortcut recorder error")
+        }
+        openHotkey = registered
+        state.setHotkey(hotkey)
+        return nil
+    }
+
+    private func showSettings() {
+        guard let state = panelController?.state else { return }
+        if settingsWindow == nil {
+            settingsWindow = SettingsWindowController(state: state, actions: .init(
+                setHotkey: { [weak self] hotkey in self?.setOpenHotkey(hotkey) },
+                pauseHotkey: { [weak self] paused in
+                    if paused {
+                        self?.openHotkey = nil
+                    } else if self?.openHotkey == nil {
+                        self?.registerOpenHotkey()
+                    }
+                },
+                setDoubleCopy: { [weak self] enabled in
+                    state.setDoubleCopy(enabled)
+                    self?.updateDoubleCopy()
+                }
+            ))
+        }
+        panelController?.hide()
+        settingsWindow?.show()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

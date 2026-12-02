@@ -73,6 +73,10 @@ final class PanelState {
         settings.doubleCopy = enabled
     }
 
+    func setHotkey(_ hotkey: Hotkey) {
+        settings.hotkey = hotkey
+    }
+
     /// Trades the pair the panes really hold. With Auto as the source the
     /// detected language gets pinned, since Auto can't be a target.
     func swapLanguages() {

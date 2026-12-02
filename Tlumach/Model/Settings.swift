@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 enum EngineID: String, Codable, CaseIterable, Sendable {
     case google
@@ -25,6 +25,8 @@ struct Settings: Equatable, Sendable {
     var engine: EngineID
     /// ⌘C+C in any app copies and opens the translation.
     var doubleCopy: Bool = true
+    /// The global shortcut that opens and closes the panel.
+    var hotkey: Hotkey = .defaultOpen
 
     static func defaults(target: String = Language.preferred()) -> Settings {
         Settings(source: Language.autoCode, target: target, autoTranslate: true, engine: .google)
@@ -70,6 +72,11 @@ struct SettingsStore: Sendable {
         if let doubleCopy = stored.doubleCopy {
             settings.doubleCopy = doubleCopy
         }
+        if let key = stored.hotkeyKey, let modifiers = stored.hotkeyModifiers,
+           let keyCode = UInt16(exactly: key) {
+            let hotkey = Hotkey(keyCode: keyCode, modifiers: NSEvent.ModifierFlags(rawValue: modifiers))
+            if hotkey.isValidGlobal { settings.hotkey = hotkey }
+        }
         return settings
     }
 
@@ -80,7 +87,9 @@ struct SettingsStore: Sendable {
             target: settings.target,
             auto: settings.autoTranslate,
             engine: settings.engine.rawValue,
-            doubleCopy: settings.doubleCopy
+            doubleCopy: settings.doubleCopy,
+            hotkeyKey: Int(settings.hotkey.keyCode),
+            hotkeyModifiers: settings.hotkey.modifiers.rawValue
         )
         if let data = try? JSONEncoder().encode(stored) {
             defaults.set(data, forKey: Self.key)
@@ -95,5 +104,7 @@ struct SettingsStore: Sendable {
         var auto: Bool?
         var engine: String?
         var doubleCopy: Bool?
+        var hotkeyKey: Int?
+        var hotkeyModifiers: UInt?
     }
 }
