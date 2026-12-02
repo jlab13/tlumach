@@ -13,14 +13,15 @@ final class TranslatePanel: NSPanel {
     init() {
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 760, height: 380),
-            styleMask: [.titled, .resizable, .fullSizeContentView, .nonactivatingPanel],
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered,
             defer: true
         )
 
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
-        for button: NSWindow.ButtonType in [.closeButton, .miniaturizeButton, .zoomButton] {
+        // Only the red close button; it hides the panel like Esc does.
+        for button: NSWindow.ButtonType in [.miniaturizeButton, .zoomButton] {
             standardWindowButton(button)?.isHidden = true
         }
 

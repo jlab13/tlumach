@@ -26,6 +26,9 @@ struct TranslatePanelTests {
         #expect(panel.canBecomeKey)
         #expect(!panel.canBecomeMain)
         #expect(!panel.hidesOnDeactivate)
+        #expect(panel.standardWindowButton(.closeButton)?.isHidden == false)
+        #expect(panel.standardWindowButton(.miniaturizeButton)?.isHidden == true)
+        #expect(panel.standardWindowButton(.zoomButton)?.isHidden == true)
     }
 
     @Test func resetClearsBothPanes() {

@@ -539,6 +539,13 @@ final class PanelController: NSObject, NSWindowDelegate, NSTextViewDelegate {
 
     // MARK: - NSWindowDelegate
 
+    /// The red close button hides the panel (keeping its text) instead of
+    /// closing the window.
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        hide()
+        return false
+    }
+
     func windowDidResignKey(_ notification: Notification) {
         // The help popover takes the key focus for itself; that is not a
         // click elsewhere.

@@ -117,7 +117,7 @@ final class TranslateViewController: NSViewController {
         background.addSubview(column)
         NSLayoutConstraint.activate([
             // Leave room for the transparent title bar at the top.
-            column.topAnchor.constraint(equalTo: background.topAnchor, constant: 30),
+            column.topAnchor.constraint(equalTo: background.topAnchor, constant: 36),
             column.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 16),
             column.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -16),
             column.bottomAnchor.constraint(equalTo: background.bottomAnchor, constant: -12),
@@ -130,7 +130,7 @@ final class TranslateViewController: NSViewController {
             overlay.translatesAutoresizingMaskIntoConstraints = false
             background.addSubview(overlay)
             NSLayoutConstraint.activate([
-                overlay.topAnchor.constraint(equalTo: background.topAnchor, constant: 26),
+                overlay.topAnchor.constraint(equalTo: background.topAnchor, constant: 32),
                 overlay.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 10),
                 overlay.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -10),
                 overlay.bottomAnchor.constraint(equalTo: statusRow.topAnchor, constant: -6),
