@@ -124,6 +124,8 @@ every rebuild.
 | `make gen` | generate `Tlumach.xcodeproj` from `project.yml` |
 | `make build` | build into `build/` |
 | `make run` | build, quit the running copy, launch |
+| `make install` | Release build into `/Applications` (or `INSTALL_DIR=…`), relaunched |
+| `make uninstall` | quit and remove the installed app |
 | `make test` | run the tests (Swift Testing) |
 | `make check-strings` | compare the strings in the code with the string catalog |
 | `make clean` | remove `build/` and the generated project |
