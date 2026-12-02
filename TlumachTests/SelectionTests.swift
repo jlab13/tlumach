@@ -97,11 +97,36 @@ struct SelectionReaderTests {
                 board.clearContents()
                 board.setString("selected in Electron", forType: .string)
             },
+            isCopyEnabled: { nil },
             pasteboard: board
         )
         #expect(await reader.selectedText() == "selected in Electron")
         #expect(board.string(forType: .string) == "old clipboard")
         #expect(board.data(forType: .init("com.example.custom")) == Data([1, 2, 3]))
+    }
+
+    @Test func disabledCopyItemSkipsTheKeystroke() async {
+        var copies = 0
+        let reader = SelectionReader(
+            isTrusted: { true },
+            focusedSelection: { .unavailable },
+            sendCopy: { copies += 1 },
+            isCopyEnabled: { false }
+        )
+        #expect(await reader.selectedText() == nil)
+        #expect(copies == 0)
+    }
+
+    @Test func unreadableMenuStillFallsBack() async {
+        let board = makePasteboard(holding: "old")
+        let reader = SelectionReader(
+            isTrusted: { true },
+            focusedSelection: { .unavailable },
+            sendCopy: { board.clearContents(); board.setString("picked", forType: .string) },
+            isCopyEnabled: { nil },
+            pasteboard: board
+        )
+        #expect(await reader.selectedText() == "picked")
     }
 
     @Test func copyThatNeverLandsGivesNothing() async {
@@ -110,6 +135,7 @@ struct SelectionReaderTests {
             isTrusted: { true },
             focusedSelection: { .unavailable },
             sendCopy: {},
+            isCopyEnabled: { true },
             pasteboard: board,
             copyTimeout: .milliseconds(50)
         )

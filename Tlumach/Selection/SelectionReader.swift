@@ -46,6 +46,9 @@ struct SelectionReader {
     var isTrusted: @MainActor () -> Bool = { AccessibilityAccess.isGranted }
     var focusedSelection: @MainActor () -> FocusedSelection = { AXSelectionSource().read() }
     var sendCopy: @MainActor () -> Void = { CopyKeystroke.post() }
+    /// Whether the frontmost app's Copy menu item is enabled; nil when its
+    /// menu can't be read.
+    var isCopyEnabled: @MainActor () -> Bool? = { CopyMenuItem.isEnabledInFrontmostApp() }
     var pasteboard: NSPasteboard = .general
     /// How long the copied text may take to reach the clipboard.
     var copyTimeout: Duration = .milliseconds(300)
@@ -60,6 +63,12 @@ struct SelectionReader {
             // the whole current line when nothing is selected.
             return nil
         case .unavailable:
+            // A disabled Copy item means nothing is selected; sending ⌘C
+            // anyway only makes the app beep.
+            if isCopyEnabled() == false {
+                Log.input.debug("copy fallback skipped: Copy is disabled")
+                return nil
+            }
             return await copyViaClipboard()
         }
     }
@@ -84,6 +93,51 @@ struct SelectionReader {
             try? await Task.sleep(for: .milliseconds(10))
         }
         return pasteboard.changeCount != count
+    }
+}
+
+/// The Copy item of the frontmost app's menu bar, found through
+/// Accessibility as the item whose shortcut is a bare ⌘C.
+enum CopyMenuItem {
+    @MainActor
+    static func isEnabledInFrontmostApp() -> Bool? {
+        NSWorkspace.shared.frontmostApplication.flatMap(isEnabled(in:))
+    }
+
+    @MainActor
+    static func isEnabled(in app: NSRunningApplication) -> Bool? {
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(element, 0.25)
+        guard let menuBar: AXUIElement = attribute(element, kAXMenuBarAttribute) else { return nil }
+        // Menu bar → top-level menus (File, Edit, …) → their menu → items.
+        for top in children(of: menuBar) {
+            for menu in children(of: top) {
+                for item in children(of: menu) where isCopyShortcut(item) {
+                    let enabled: Bool? = attribute(item, kAXEnabledAttribute)
+                    return enabled
+                }
+            }
+        }
+        return nil
+    }
+
+    private static func isCopyShortcut(_ item: AXUIElement) -> Bool {
+        guard let char: String = attribute(item, kAXMenuItemCmdCharAttribute),
+              char.uppercased() == "C"
+        else { return false }
+        // 0 is ⌘ alone (kAXMenuItemModifierNone).
+        let modifiers: Int? = attribute(item, kAXMenuItemCmdModifiersAttribute)
+        return modifiers == 0
+    }
+
+    private static func children(of element: AXUIElement) -> [AXUIElement] {
+        attribute(element, kAXChildrenAttribute) ?? []
+    }
+
+    private static func attribute<T>(_ element: AXUIElement, _ name: String) -> T? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else { return nil }
+        return value as? T
     }
 }
 
